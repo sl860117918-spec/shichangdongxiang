@@ -1,0 +1,36 @@
+name: daily-collect
+
+on:
+  schedule:
+    # 北京时间 16:30 / 20:30 = UTC 08:30 / 12:30，周一~周五。
+    # 收盘后跑两次，确保复盘数据(可能延迟发布)被采到。
+    - cron: '30 8 * * 1-5'
+    - cron: '30 12 * * 1-5'
+  workflow_dispatch: {}   # 支持手动触发
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # 允许把 cache/ 提交回仓库
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 采集当天数据
+        run: python collect.py
+
+      - name: 提交并推送 cache
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add cache/
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "data: $(date -u +%F)"
+          git push

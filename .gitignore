@@ -1,0 +1,6 @@
+__pycache__/
+.screenshots/
+*.pyc
+_tmp_*
+test_*.py
+stock_cache_*.json

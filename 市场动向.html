@@ -1,0 +1,3674 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>市场动向汇总</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #000;
+            color: #DCDCDC;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            background: #5E679F;
+            padding: 4px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar h1 {
+            font-size: 14px;
+            color: #B51738;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #FFA500, #FFD700);
+            white-space: nowrap;
+        }
+        .refresh-btn {
+            background: #66A11B;
+            border: none;
+            color: #fff;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+        .refresh-btn:hover { background: #6DDE2F; }
+        .refresh-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .nav-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .lianban-stats {
+            display: flex;
+            gap: 6px;
+            padding: 3px 8px;
+            background: rgba(26, 26, 26, 0.6);
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+        .lb-stat {
+            color: #aaa;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            padding: 1px 4px;
+            border-radius: 3px;
+            transition: background 0.15s;
+        }
+        .lb-stat:hover {
+            background: #333;
+        }
+        .lb-stat.active {
+            background: #444;
+        }
+        .lb-stat b {
+            margin-left: 2px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .lb-stat.active:nth-child(1) { background: #3a3a3a; }  /* 首板: 灰白 */
+        .lb-stat.active:nth-child(2) { background: #1a2a3a; }  /* 二板: 浅蓝 */
+        .lb-stat.active:nth-child(3) { background: #3a3a1a; }  /* 三板: 金色 */
+        .lb-stat.active:nth-child(4) { background: #2a1a3a; }  /* 四板: 紫色 */
+        .lb-stat.active:nth-child(5) { background: #3a1a1a; }  /* 更高: 红色 */
+        .lb-stat:nth-child(1) b { color: #DCDCDC; }  /* 首板: 灰白 */
+        .lb-stat:nth-child(2) b { color: #87CEEB; }  /* 二板: 浅蓝 */
+        .lb-stat:nth-child(3) b { color: #FFD700; }  /* 三板: 金色 */
+        .lb-stat:nth-child(4) b { color: #bc8cff; }  /* 四板: 紫色 */
+        .lb-stat:nth-child(5) b { color: #ff3333; }  /* 更高: 红色 */
+        .tip-text-red { color: red; font-weight: bold; font-size: 15px; margin: 0 8px; white-space: nowrap; }
+        .tip-text { color: #FFD700; font-weight: bold; font-size: 15px; margin: 0 8px; white-space: nowrap; }
+        .sort-buttons { display: flex; gap: 4px; }
+        .sort-btn {
+            background: #f0f0f0;
+            border: 1px solid #ddd;
+            color: #666;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .sort-btn:hover { background: #e0e0e0; }
+        .sort-btn.active {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: #fff;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { height: 8px; width: 6px; }
+        ::-webkit-scrollbar-track { background: #111; }
+        ::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #777; }
+
+        /* 工具栏 */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #333;
+            font-size: 11px;
+            color: #888;
+            flex-wrap: wrap;
+        }
+        .toolbar .stat { color: #FFD700; }
+        .update-time {
+            margin-left: auto;
+            color: #666;
+            font-size: 10px;
+        }
+
+        /* 涨停原因解读 */
+        .reason-container {
+            display: flex;
+            align-items: center;
+            padding: 4px 8px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #333;
+            font-size: 11px;
+        }
+        .reason-label {
+            color: #888;
+            margin-right: 4px;
+        }
+        .reason-text {
+            color: #ff3333;
+            font-weight: bold;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .reason-text.wrap {
+            white-space: normal;
+            line-height: 1.5;
+        }
+
+        /* 涨停个股标签 */
+        .stock-tags-container {
+            display: flex;
+            align-items: flex-start;
+            padding: 4px 8px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #333;
+            font-size: 11px;
+            flex-wrap: wrap;
+        }
+        .stock-tags-label {
+            color: #888;
+            margin-right: 4px;
+            white-space: nowrap;
+            line-height: 22px;
+        }
+        .stock-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        /* 板块涨停原因一览(涨停个股下方) */
+        .plate-reason-list {
+            max-height: 240px;
+            overflow-y: auto;
+            padding: 4px 8px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #333;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+        .plate-reason-line {
+            padding: 2px 4px;
+            border-radius: 3px;
+            cursor: pointer;
+            color: #cbb98f;
+        }
+        .plate-reason-line:hover {
+            background: #1a1a1a;
+        }
+        .plate-reason-line.active {
+            background: rgba(0, 204, 102, 0.12);
+            color: #fff;
+        }
+        .plate-reason-line .pr-name {
+            color: #87CEEB;
+            font-weight: bold;
+            margin-right: 4px;
+        }
+        .plate-reason-line.active .pr-name {
+            color: #FFD700;
+        }
+        .plate-reason-line .pr-reason {
+            color: #ff3333;
+        }
+        .plate-reason-line.active .pr-reason {
+            color: #ff5555;
+        }
+        .plate-reason-line .pr-stocks {
+            color: #888;
+            margin-left: 4px;
+        }
+        .plate-reason-line .pr-stock {
+            color: #c0c0c0;
+        }
+
+        .stock-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .stock-tag:hover {
+            opacity: 0.8;
+        }
+        /* 按封板时间排序时显示时间副行 */
+        .stock-tag.with-time {
+            position: relative;
+            padding-bottom: 12px;
+        }
+        .stock-tag .tag-time {
+            position: absolute;
+            left: 50%;
+            bottom: 1px;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: normal;
+            opacity: 0.7;
+            white-space: nowrap;
+            pointer-events: none;
+            line-height: 1;
+        }
+        /* 时间副行模式下加大行间距避免重叠 */
+        .stock-tags:has(.with-time) {
+            row-gap: 14px;
+        }
+        /* 个股所属板块副行(显示在时间下方，如 旅游+冰雪产业) */
+        .stock-tag.with-plates {
+            position: relative;
+            padding-bottom: 22px;
+        }
+        .stock-tag.with-plates .tag-time {
+            bottom: 10px;
+        }
+        .stock-tag .tag-plates {
+            position: absolute;
+            left: 50%;
+            bottom: 1px;
+            transform: translateX(-50%);
+            font-size: 9px;
+            font-weight: bold;
+            opacity: 1;
+            color: #FFD700;
+            white-space: nowrap;
+            pointer-events: none;
+            line-height: 1;
+        }
+        .stock-tags:has(.with-plates) {
+            row-gap: 24px;
+        }
+        /* 个股原因浮层(替代原生title，原生不支持字体颜色) */
+        #stockTooltip {
+            position: fixed;
+            display: none;
+            background: #1e1e1e;
+            border: 1px solid #444;
+            padding: 8px 10px;
+            border-radius: 4px;
+            max-width: 460px;
+            z-index: 9999;
+            pointer-events: none;
+            font-size: 12px;
+            line-height: 1.6;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+        }
+        #stockTooltip .tt-plate .tt-plate-reason {
+            color: #ff5252;
+        }
+        #stockTooltip .tt-reason {
+            white-space: pre-line;   /* 保留原因全文的分段换行 */
+            margin-top: 4px;
+            max-height: 300px;
+            overflow: hidden;
+        }
+        #stockTooltip .tt-time {
+            color: #888;
+            font-size: 11px;
+        }
+        /* 涨停个股末尾的每日板块原因清单 */
+        .plate-reason-list {
+            width: 100%;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px dashed #333;
+        }
+        .prl-line {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #ccc;
+        }
+        .prl-plate {
+            color: #ccc;
+        }
+        .prl-reason {
+            color: #ff5252;
+        }
+        .prl-stocks {
+            color: #999;
+            font-size: 13px;
+        }
+        .prl-stock {
+            cursor: pointer;
+        }
+        .prl-stock:hover {
+            color: #ccc;
+            text-decoration: underline;
+        }
+        .stock-tag.cm10 {
+            background: #1a1a1a;
+            color: #DCDCDC;
+            border: 1px solid #333;
+        }
+        .stock-tag.cm20 {
+            background: #2a1111;
+            color: #ff3333;
+            border: 1px solid #ff333355;
+            font-weight: bold;
+        }
+        .stock-tag.cm30 {
+            background: #1a112a;
+            color: #bc8cff;
+            border: 1px solid #bc8cff55;
+            font-weight: bold;
+        }
+        .stock-tag.cm10-down {
+            background: #111a11;
+            color: #00cc00;
+            border: 1px solid #00cc0055;
+        }
+        .stock-tag.cm20-down {
+            background: #112a11;
+            color: #00ff00;
+            border: 1px solid #00ff0055;
+            font-weight: bold;
+        }
+        .stock-tag.cm10-down {
+            background: #1a1a1a;
+            color: #DCDCDC;
+            border: 1px solid #333;
+        }
+        .stock-tag.cm20-down {
+            background: #112a2a;
+            color: #00d4ff;
+            border: 1px solid #00d4ff55;
+            font-weight: bold;
+        }
+        .stock-tag.cm30-down {
+            background: #1a112a;
+            color: #bc8cff;
+            border: 1px solid #bc8cff55;
+            font-weight: bold;
+        }
+
+        /* 横向并排容器 */
+        .days-container {
+            display: flex;
+            overflow-x: auto;
+            padding: 4px;
+            gap: 4px;
+        }
+        .day-section {
+            flex-shrink: 0;
+            width: 244px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .day-title {
+            text-align: center;
+            color: #8B0000;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 4px 6px;
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+        /* 指数区域 */
+        .indices-bar {
+            background: #111;
+            border-bottom: 1px solid #333;
+            padding: 3px 4px;
+        }
+        .indices-bar table {
+            font-size: 11px;
+            background: transparent;
+        }
+        .indices-bar th, .indices-bar td {
+            border: none;
+            padding: 1px 3px;
+            background: transparent;
+        }
+        .indices-bar th {
+            color: #666;
+            font-weight: normal;
+            text-align: left;
+            position: static;
+        }
+        .indices-bar td {
+            text-align: right;
+        }
+        .indices-bar .idx-name {
+            color: #999;
+            text-align: left;
+        }
+        .indices-bar .idx-price {
+            color: #ccc;
+        }
+        .indices-bar .idx-up { color: #ff3333; font-weight: bold; }
+        .indices-bar .idx-down { color: #00cc00; font-weight: bold; }
+        .day-body {
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
+        /* 精选板块实时列表 */
+        .sector-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #FFD700;
+            background: #111;
+            border-bottom: 1px solid #333;
+        }
+        .sector-update { color: #666; font-size: 11px; font-weight: normal; }
+        .sector-head, .sector-row {
+            display: grid;
+            grid-template-columns: 26px 1fr 42px 62px 60px;
+            align-items: center;
+            gap: 3px;
+            font-size: 12px;
+            padding: 3px 4px;
+        }
+        .sector-head {
+            color: #888;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            background: #0a0a0a;
+            z-index: 1;
+        }
+        .sector-head span:nth-child(3), .sector-head span:nth-child(4), .sector-head span:nth-child(5),
+        .sector-zt, .sector-strength, .sector-pct { text-align: right; }
+        .sort-col { cursor: pointer; user-select: none; white-space: nowrap; }
+        .sort-col:hover { color: #fff; }
+        .sector-row { border-bottom: 1px solid #1a1a1a; cursor: pointer; }
+        .sector-row:hover { background: #1a1a1a; }
+        .sector-rank { color: #666; text-align: center; }
+        .sector-name {
+            color: #87CEEB;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .sector-strength { color: #cbb98f; }
+        .sector-zt { color: #888; }
+
+        /* 大盘异动区域 */
+        .market-movement {
+            flex-shrink: 0;
+            width: 440px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            overflow: hidden;
+            position: sticky;
+            left: 0;
+            z-index: 10;
+        }
+        .market-movement .day-title {
+            text-align: center;
+            color: #8B0000;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 6px 8px;
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+        .market-movement .movement-list {
+            max-height: 560px;
+            overflow-y: auto;
+            padding: 6px;
+        }
+        .movement-item {
+            margin-bottom: 8px;
+            padding: 6px 8px;
+            background: #111;
+            border-radius: 3px;
+            border-left: 3px solid;
+            cursor: pointer;
+        }
+        .movement-item:hover {
+            background: #1a1a1a;
+        }
+        .movement-item.up { border-color: #ff3333; }
+        .movement-item.down { border-color: #00cc00; }
+        .movement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+        .movement-time {
+            color: #888;
+            font-size: 12px;
+        }
+        .movement-plate {
+            color: #87CEEB;
+            font-size: 13px;
+        }
+        .movement-change {
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .movement-change.up { color: #ff3333; }
+        .movement-change.down { color: #00cc00; }
+        .movement-title {
+            font-size: 12px;
+            color: #ccc;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .movement-stocks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 3px;
+        }
+        .movement-stock-tag {
+            font-size: 11px;
+            padding: 2px 4px;
+            border-radius: 2px;
+            background: #222;
+        }
+        .movement-stock-tag.up { color: #ff3333; }
+        .movement-stock-tag.down { color: #00cc00; }
+        .movement-interp {
+            font-size: 11px;
+            color: #ff6666;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+        .mood-bar {
+            padding: 6px 8px;
+            background: #111;
+            border-bottom: 1px solid #333;
+        }
+        .mood-stats {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .mood-item {
+            font-size: 12px;
+            text-align: center;
+        }
+        .mood-item b {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .mood-up { color: #ff3333; }
+        .mood-zt { color: #ff0000; font-weight: bold; }
+        .mood-down { color: #00cc00; }
+        .mood-dt { color: #00ff00; font-weight: bold; }
+        .theme-tags-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+        }
+        .theme-group-label {
+            color: #666;
+            font-size: 10px;
+            margin-right: 2px;
+            white-space: nowrap;
+        }
+        .theme-tag {
+            display: inline-block;
+            padding: 1px 6px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+            border: 1px solid #333;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .theme-tag:hover {
+            background: #2a2a4e;
+            border-color: #555;
+        }
+        .theme-tag.new {
+            color: #ff3333;
+            font-weight: bold;
+            border-color: #ff333355;
+        }
+
+        /* 表格 */
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 11px;
+            background-color: #000;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 2px 4px;
+        }
+        th {
+            background: #1a1a1a;
+            color: #FFD700;
+            font-weight: normal;
+            text-align: center;
+            position: sticky;
+            top: 0;
+        }
+        th.idx-cell { width: 22px; }
+        th.plate-cell { text-align: left; }
+        th.count-cell { width: 38px; }
+        th.amount-cell { width: 66px; }
+
+        td.idx-cell { text-align: center; color: #888; }
+        td.plate-name { color: #87CEEB; }
+        td.count-cell { text-align: center; color: #FFD700; }
+        td.amount-cell { text-align: right; color: #cbb98f; padding-right: 5px; }
+        /* 板块环比：今日成交额 > 昨日 → 红色加粗 */
+        td.amount-cell.up { color: #ff3333; font-weight: bold; }
+        /* 板块环比：当日新增板块 → 名称后红色小字体 news */
+        .plate-news {
+            color: #ff3333;
+            font-size: 9px;
+            font-weight: bold;
+            margin-left: 3px;
+            vertical-align: super;
+        }
+
+        .total-row td.plate-name { color: #FFD700; font-weight: bold; }
+        .total-row td.count-cell { color: #FFD700; font-weight: bold; }
+
+        /* 颜色规则: + 红色(涨), -/0 绿色 */
+        .up { color: #ff3333; font-weight: bold; }
+        .down { color: #00cc00; font-weight: bold; }
+        .zero { color: #00cc00; }
+
+        /* 选中行样式 */
+        tr.selected { background-color: #572626 !important; }
+        tr.selected td { background-color: #572626 !important; }
+
+        .loading, .error {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+        }
+        .loading { color: #666; }
+        .error { color: #ff3333; }
+
+        .update-time {
+            text-align: center;
+            color: #555;
+            font-size: 11px;
+            padding: 4px;
+        }
+
+        /* 自选板块 */
+        .custom-plates {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        .custom-plate-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 6px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 3px;
+            font-size: 11px;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .custom-plate-tag:hover {
+            background: #3a3a3a;
+            border-color: #555;
+        }
+        .custom-plate-tag .remove-btn {
+            margin-left: 4px;
+            color: #ff6666;
+            font-size: 10px;
+            cursor: pointer;
+        }
+        .custom-plate-tag .remove-btn:hover {
+            color: #ff3333;
+        }
+
+        /* 右键菜单 */
+        .context-menu {
+            position: fixed;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 4px 0;
+            z-index: 1000;
+            min-width: 120px;
+            display: none;
+        }
+        .context-menu.show {
+            display: block;
+        }
+        .context-menu-item {
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #ccc;
+            cursor: pointer;
+        }
+        .context-menu-item:hover {
+            background: #333;
+        }
+        .context-menu-item.disabled {
+            color: #666;
+            cursor: not-allowed;
+        }
+        .context-menu-item.disabled:hover {
+            background: transparent;
+        }
+
+        /* 图表区域 */
+        .chart-container {
+            margin: 4px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            height: 200px;
+            background: #0a0a0a;
+        }
+        .chart-container.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>涨停板块汇总 (近22日)</h1>
+        <div class="nav-buttons">
+            <span class="tip-text">知行合一，买在情绪低谷，卖在情绪高潮，短线买入考虑最多5天内涨不涨的问题！</span>
+            <div class="lianban-stats" id="lianbanStats">
+                <span class="lb-stat" data-filter="first" onclick="filterByLianban('first')">首板 <b id="lbFirst">0</b></span>
+                <span class="lb-stat" data-filter="second" onclick="filterByLianban('second')">二板 <b id="lbSecond">0</b></span>
+                <span class="lb-stat" data-filter="third" onclick="filterByLianban('third')">三板 <b id="lbThird">0</b></span>
+                <span class="lb-stat" data-filter="fourth" onclick="filterByLianban('fourth')">四板 <b id="lbFourth">0</b></span>
+                <span class="lb-stat" data-filter="higher" onclick="filterByLianban('higher')">更高 <b id="lbHigher">0</b></span>
+            </div>
+            <div class="sort-buttons">
+                <button class="sort-btn active" id="sortLianban" onclick="setSortMode('lianban')">连板天数</button>
+                <button class="sort-btn" id="sortTime" onclick="setSortMode('time')">封板时间</button>
+                <button class="sort-btn" id="sortFengdan" onclick="setSortMode('fengdan')">封单额</button>
+            </div>
+            <button class="sort-btn" id="plateSortBtn" onclick="togglePlateSort()" title="按板块成交额排序，再次点击恢复按涨停数量">成交额排序</button>
+            <button class="refresh-btn" id="refreshBtn" onclick="loadData()">刷新</button>
+            <button class="refresh-btn" onclick="exportCache()">导出数据</button>
+            <button class="refresh-btn" onclick="importCache()">导入数据</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImportFile(this)">
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <span>显示最近 <span class="stat" id="daysCount">22</span> 个交易日</span>
+        <div class="theme-tags-bar" id="themeNewsTags">加载中...</div>
+        <span>·</span>
+        <span>横向可滚动</span>
+        <div class="custom-plates" id="customPlates"></div>
+        <span class="update-time" id="updateTime"></span>
+    </div>
+
+    <div class="days-container" id="daysContainer">
+        <div class="loading">加载中...</div>
+    </div>
+
+    <div class="reason-container" id="reasonContainer">
+        <span class="reason-label" id="reasonLabel">涨停原因解读：</span>
+        <span class="reason-date" id="reasonDate"></span>
+        <span class="reason-text" id="reasonText">点击板块查看</span>
+    </div>
+    <div class="stock-tags-container" id="stockTagsContainer" style="display:none;">
+        <span class="stock-tags-label">涨停个股：</span>
+        <span class="stock-tags" id="stockTags"></span>
+    </div>
+    <div class="plate-reason-list" id="plateReasonList"></div>
+
+    <!-- 图表区域 -->
+    <div id="chartContainer" class="chart-container empty">点击板块查看折线图</div>
+
+    <!-- 右键菜单 -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" id="menuAdd">加入自选</div>
+        <div class="context-menu-item" id="menuRemove">移除自选</div>
+    </div>
+
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+
+    <script>
+        // ========== 排序模式 ==========
+        let currentSortMode = localStorage.getItem('sortMode') || 'lianban'; // lianban:连板天数, time:封板时间, fengdan:封单额
+        let currentSelectedPlate = '';
+        let currentSelectedDate = '';
+        let currentLianbanFilter = null; // 当前连板筛选: null表示不筛选, 其他值为筛选类型
+        let currentPlateSort = localStorage.getItem('plateSort') || 'count'; // 每日板块表排序: count=涨停数量, amount=成交额
+        
+        function setSortMode(mode) {
+            currentSortMode = mode;
+            localStorage.setItem('sortMode', mode);
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('sort' + (mode === 'lianban' ? 'Lianban' : mode === 'time' ? 'Time' : 'Fengdan')).classList.add('active');
+            if (currentSelectedDate) {
+                if (currentSelectedPlate === '__DOWNLIMIT__') {
+                    renderDownlimitStockTags(currentSelectedDate);
+                } else {
+                    renderStockTags(currentSelectedPlate, currentSelectedDate);
+                }
+            }
+        }
+
+        // ========== 每日板块表排序(涨停数量 / 成交额) ==========
+        function togglePlateSort() {
+            currentPlateSort = currentPlateSort === 'amount' ? 'count' : 'amount';
+            localStorage.setItem('plateSort', currentPlateSort);
+            syncPlateSortBtn();
+            rerenderAllDayTables();
+        }
+
+        function syncPlateSortBtn() {
+            const btn = document.getElementById('plateSortBtn');
+            if (btn) btn.classList.toggle('active', currentPlateSort === 'amount');
+        }
+
+        function rerenderAllDayTables() {
+            tradingDays.slice(-DEFAULT_DAYS).forEach(date => {
+                const bodyEl = document.getElementById(`day-${date}`);
+                const sectors = plateApiDataByDate.get(date);
+                if (!bodyEl || !sectors) return;
+                bodyEl.innerHTML = renderDayTable(date, sectors, totalByDate.get(date) || 0, totalAmountByDate.get(date) || 0);
+            });
+        }
+        
+        // ========== 数据接口 ==========
+        const STOCK_API = 'https://flash-api.xuangubao.cn/api/pool/detail';
+        const PLATES_API = 'https://flash-api.xuangubao.cn/api/surge_stock/plates';
+        const TRADING_DAY_API = 'https://dsfwt.10jqka.com.cn/bidding/api/tradingday/startdate/20260301/';
+        const INDEX_API = 'https://flash-api.xuangubao.cn/api/stock/data';
+        const INDICES = ['000001.SS', '399001.SZ', '399006.SZ', '000688.SS']; // 上证指数、深证成指、创业板指、科创50
+        const KPL_SECTORS_API = '/api/kpl_sectors'; // 精选板块实时(开盘红)
+        const MARKET_MOOD_API = '/api/kph_mood';
+        const CAP_API = '/api/kph_cap';
+        const THEME_NEWS_API = '/api/theme_news';
+        const KPTT_API = '/api/kptt'; // 开盘啦涨停题材(板块/涨停/成交额)
+        const DEFAULT_DAYS = 22;
+
+        let tradingDays = [];
+        let refreshTimer = null; // 当日数据自动刷新定时器
+        let todayNeedsRefresh = false; // 当日是否用了过期缓存渲染，需要后台刷新
+        let plateDataByDate = new Map(); // 存储每个日期的板块统计数据，用于图表
+        let plateApiDataByDate = new Map(); // 存储每个日期的板块原始数据(来自接口)
+        let plateDescByDate = new Map(); // 存储每个日期的板块描述(name→description)
+        let totalByDate = new Map(); // 存储每个日期的涨停总数(排除ST)
+        let totalAmountByDate = new Map(); // 存储每个日期的涨停总成交额(元)
+        let stockItemsByDate = new Map(); // 存储每个日期的原始股票items(用于涨停个股展示)
+        let downLimitDataByDate = new Map(); // 存储每个日期的跌停数据
+        let capDataByDate = new Map(); // 存储每个日期的量能数据(用于折线图)
+        let chartInstance = null; // ECharts实例
+
+        // ========== 缓存配置 ==========
+        const CACHE_EXPIRE_HISTORY = 86400000; // 历史数据缓存1天(毫秒)
+        const CACHE_EXPIRE_TODAY = 120000;     // 当日数据缓存2分钟(毫秒)
+        const CACHE_KEY_PREFIX = 'stock_data_v3_'; // v3: plates增加plate_reason字段，旧缓存失效
+
+        // ========== 缓存模块 ==========
+        function getCacheKey(date) {
+            return `${CACHE_KEY_PREFIX}${date}`;
+        }
+
+        function getCache(date) {
+            try {
+                const key = getCacheKey(date);
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const data = JSON.parse(raw);
+                return data;
+            } catch (e) {
+                console.error('读取缓存失败:', e);
+                return null;
+            }
+        }
+
+        function setCache(date, items) {
+            try {
+                const key = getCacheKey(date);
+                const data = {
+                    items,
+                    timestamp: Date.now(),
+                    date
+                };
+                localStorage.setItem(key, JSON.stringify(data));
+            } catch (e) {
+                console.error('写入缓存失败:', e);
+            }
+        }
+
+        function isCacheValid(date, isToday) {
+            const cache = getCache(date);
+            if (!cache) return false;
+            const expire = isToday ? CACHE_EXPIRE_TODAY : CACHE_EXPIRE_HISTORY;
+            return (Date.now() - cache.timestamp) < expire;
+        }
+
+        // ========== 指数模块 ==========
+        // 获取指数数据(API实时)
+        async function fetchIndicesFromApi() {
+            try {
+                const url = `${INDEX_API}?symbols=${INDICES.join(',')}`;
+                const r = await fetch(url);
+                const j = await r.json();
+                if (j.code === 20000 && j.data) {
+                    return j.data;
+                }
+            } catch (e) {
+                console.error('获取指数数据失败:', e);
+            }
+            return null;
+        }
+
+        // 缓存指数数据到文件
+        async function setIndexCache(date, indicesData) {
+            try {
+                const simplified = {};
+                INDICES.forEach(sym => {
+                    const d = indicesData[sym];
+                    if (d) {
+                        simplified[sym] = {
+                            name: d.stock_chi_name,
+                            price: d.price,
+                            change_percent: d.change_percent
+                        };
+                    }
+                });
+                const payload = { data: simplified, timestamp: Date.now(), date };
+                await fetch('/api/index_cache', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                console.error('缓存指数数据失败:', e);
+            }
+        }
+
+        // 读取指定日期的指数缓存(从文件)
+        async function getIndexCache(date) {
+            try {
+                const r = await fetch(`/api/index_cache?date=${date}`);
+                if (!r.ok) return null;
+                const data = await r.json();
+                return (data && data.data) ? data : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 获取指定日期的指数数据(优先文件缓存,当日则API)
+        async function fetchIndicesForDate(date, forceRemote) {
+            const isToday = date === getCurrentDateStr();
+            const cached = await getIndexCache(date);
+
+            // 拉取最新指数并更新对应日期的指数栏
+            const updateBar = async () => {
+                const data = await fetchIndicesFromApi();
+                if (!data) return;
+                await setIndexCache(date, data);
+                const fresh = await getIndexCache(date);
+                const bar = document.getElementById(`day-${date}`)?.parentElement?.querySelector('.indices-bar');
+                if (bar && fresh && fresh.data) bar.outerHTML = renderIndicesBar(fresh.data);
+            };
+
+            if (isToday) {
+                if (forceRemote) {
+                    await updateBar();
+                    const fresh = await getIndexCache(date);
+                    return (fresh && fresh.data) ? fresh.data : null;
+                }
+                // 首屏不阻塞：有缓存立即返回，无缓存返回空，后台统一刷新
+                updateBar();
+                return (cached && cached.data) ? cached.data : null;
+            }
+
+            // 历史日期：文件缓存永久有效
+            if (cached && cached.data) return cached.data;
+            return null;
+        }
+
+        // 渲染指定日期的指数表格
+        function renderIndicesBar(indicesData) {
+            if (!indicesData) return '<div class="indices-bar" style="color:#555;font-size:10px;padding:4px;">--</div>';
+
+            const rows = INDICES.map(sym => {
+                const d = indicesData[sym];
+                if (!d) return null;
+                const pct = (d.change_percent * 100).toFixed(2);
+                const cls = d.change_percent >= 0 ? 'idx-up' : 'idx-down';
+                const sign = d.change_percent >= 0 ? '+' : '';
+                const name = d.name || d.stock_chi_name || sym;
+                const price = typeof d.price === 'number' ? d.price.toFixed(2) : '--';
+                return `<tr>
+                    <td class="idx-name">${name}</td>
+                    <td class="idx-price">${price}</td>
+                    <td class="${cls}">${sign}${pct}%</td>
+                </tr>`;
+            }).filter(Boolean).join('');
+
+            if (!rows) return '<div class="indices-bar" style="color:#555;font-size:10px;padding:4px;">--</div>';
+            return `<div class="indices-bar"><table><tbody>${rows}</tbody></table></div>`;
+        }
+
+        // ========== 精选板块模块(开盘红实时) ==========
+        let marketMovementTimer = null;
+
+        async function fetchKplSectors() {
+            try {
+                const r = await fetch(KPL_SECTORS_API);
+                if (!r.ok) {
+                    console.error('[精选板块] HTTP错误:', r.status);
+                    return null;
+                }
+                const j = await r.json();
+                const list = j.list || j.List;
+                if (Array.isArray(list)) {
+                    console.log('[精选板块] 获取数据条数:', list.length);
+                    return { items: list, time: j.Time || 0 };
+                }
+            } catch (e) {
+                console.error('获取精选板块数据失败:', e);
+            }
+            return null;
+        }
+
+        function formatTimestamp(ts) {
+            if (!ts) return '--:--';
+            const d = new Date(ts * 1000);
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        // 板块格式: [0]代码 [1]名称 [2]强度 [3]涨幅% ...
+        // 涨停数取自当日涨停题材(ZhuShuList)的板块涨停家数
+        let lastKplSectors = null;
+        let ztRealtimeByCode = null;   // 盘中实时涨停统计 {板块代码: 家数}
+        let ztRealtimeByName = null;   // 盘中实时涨停统计 {板块名: 家数}(辅助)
+        let ztRealtimeStocks = new Map(); // 盘中实时涨停个股 {纯代码: [板块名...]} (来自接口 s[12])
+        let ztFupanPlates = {};          // 涨停复盘个股概念 {纯代码: [概念名...]} (来自 GetPlateInfo_w38 f17，与APP一致)
+        let ztFupanReasons = {};         // 涨停复盘个股原因全文 {纯代码: 原因文本} (f17 分号后部分)
+        // 按日期归档的复盘数据 {YYYYMMDD: {plates:{纯代码:[概念]}, reasons:{纯代码:原因}}}，历史日也能回看
+        let fupanByDate = {};
+        // 取某日的复盘概念/原因(优先按日期归档，最新日回退到实时变量)
+        function getFupanForDate(date) {
+            if (fupanByDate[date]) return fupanByDate[date];
+            if (isLatestTradingDay(date)) return { plates: ztFupanPlates, reasons: ztFupanReasons };
+            return null;
+        }
+        // 拉取并缓存某日的复盘数据(本地归档)，有数据后重绘当前标签
+        async function ensureFupanForDate(date) {
+            if (!date || fupanByDate[date]) return;
+            fupanByDate[date] = { plates: {}, reasons: {} }; // 占位防重复请求
+            try {
+                const r = await fetch('/api/fupan?date=' + date);
+                if (!r.ok) return;
+                const j = await r.json();
+                fupanByDate[date] = { plates: j.plates || {}, reasons: j.reasons || {} };
+                if (currentSelectedDate === date) renderStockTags(currentSelectedPlate, date);
+            } catch (e) { /* 忽略，保持占位 */ }
+        }
+        let sectorSort = {
+            field: localStorage.getItem('sectorSortField') || 'strength',
+            desc: localStorage.getItem('sectorSortDesc') !== '0'
+        };
+
+        function getSectorZtCount(name) {
+            const countMap = plateDataByDate.get(getCurrentDateStr());
+            if (!countMap) return null;
+            const n = countMap.get(name);
+            return n === undefined ? 0 : n;
+        }
+
+        // 盘中优先用接口自带的板块涨停数(s[19]代码->s[20]家数)，无实时数据时回退当日题材统计
+        function getSectorZtLive(name, code) {
+            if (ztRealtimeByCode) {
+                if (code && ztRealtimeByCode[code] != null) return ztRealtimeByCode[code];
+                if (ztRealtimeByName && name && ztRealtimeByName[name] != null) return ztRealtimeByName[name];
+                return 0;
+            }
+            return getSectorZtCount(name);
+        }
+
+        // 个股标签：取“纯数字代码”(去掉 .SZ/.SS 后缀)
+        function baseCodeOf(symbol) {
+            return String(symbol || '').split('.')[0];
+        }
+        // 判断某日期是否为当前最新交易日(实时 s[12] 仅对最新交易日有效)
+        function isLatestTradingDay(date) {
+            if (!date || !tradingDays || tradingDays.length === 0) return false;
+            return date === tradingDays[tradingDays.length - 1];
+        }
+        // 取个股展示用的板块名数组(最新交易日)：
+        //   1) 涨停复盘 f17 前缀(与APP一致)  2) 实时接口 s[12]  3) 回退 kptt 单板块
+        function getStockPlateNames(date, baseCode, fallback) {
+            // 优先按日期取归档的复盘概念(历史日也能回看当天概念)
+            const fd = getFupanForDate(date);
+            const fp = fd && fd.plates ? fd.plates[baseCode] : null;
+            if (fp && fp.length) return fp;
+            if (isLatestTradingDay(date)) {
+                const rt = ztRealtimeStocks.get(baseCode);
+                if (rt && rt.length) return rt;
+            }
+            return fallback || [];
+        }
+
+        function setSectorSort(field) {
+            if (sectorSort.field === field) {
+                sectorSort.desc = !sectorSort.desc;
+            } else {
+                sectorSort.field = field;
+                sectorSort.desc = true;
+            }
+            localStorage.setItem('sectorSortField', sectorSort.field);
+            localStorage.setItem('sectorSortDesc', sectorSort.desc ? '1' : '0');
+            if (lastKplSectors) {
+                const el = document.getElementById('marketMovement');
+                if (el) el.innerHTML = renderKplSectors(lastKplSectors);
+            }
+        }
+
+        function sectorSortArrow(field) {
+            if (sectorSort.field !== field) return '';
+            return sectorSort.desc ? ' ▼' : ' ▲';
+        }
+
+        function renderKplSectors(data) {
+            const items = data && data.items;
+            if (!items || items.length === 0) {
+                return '<div class="movement-list" style="color:#666;font-size:12px;padding:8px;text-align:center;">精选板块数据加载失败</div>';
+            }
+            lastKplSectors = data;
+            const timeStr = data.time ? formatTimestamp(data.time) : '';
+
+            // 组装并排序(默认按强度降序)
+            const rowsData = items.map(it => ({
+                code: it[0] || '',
+                name: it[1] || '',
+                strength: Number(it[2]) || 0,
+                pct: Number(it[3]) || 0,
+                zt: getSectorZtLive(it[1] || '', it[0] || '')
+            }));
+            const val = r => {
+                if (sectorSort.field === 'zt') return r.zt === null ? 0 : r.zt;
+                if (sectorSort.field === 'pct') return r.pct;
+                return r.strength;
+            };
+            rowsData.sort((a, b) => {
+                const d = val(a) - val(b);
+                if (d !== 0) return sectorSort.desc ? -d : d;
+                return b.strength - a.strength;
+            });
+
+            const rows = rowsData.map((r, i) => {
+                const up = r.pct >= 0;
+                const color = up ? '#ff3333' : '#00cc00';
+                const ztHtml = r.zt === null ? '-' : (r.zt > 0 ? `<b style="color:#FFD700;">${r.zt}</b>` : '-');
+                return `<div class="sector-row" onclick="selectSector('${escapeHtml(r.code)}','${escapeHtml(r.name)}')" title="点击查看该板块爆发原因与涨停个股">
+                    <span class="sector-rank">${i + 1}</span>
+                    <span class="sector-name">${escapeHtml(r.name)}</span>
+                    <span class="sector-zt">${ztHtml}</span>
+                    <span class="sector-strength">${r.strength.toLocaleString()}</span>
+                    <span class="sector-pct" style="color:${color};">${up ? '+' : ''}${r.pct.toFixed(2)}%</span>
+                </div>`;
+            }).join('');
+            return `<div class="sector-title">精选板块 <span class="sector-update">${timeStr}</span></div>
+                <div class="movement-list sector-list">
+                    <div class="sector-head">
+                        <span>#</span><span>板块</span>
+                        <span class="sort-col" onclick="setSectorSort('zt')">涨停${sectorSortArrow('zt')}</span>
+                        <span class="sort-col" onclick="setSectorSort('strength')">强度${sectorSortArrow('strength')}</span>
+                        <span class="sort-col" onclick="setSectorSort('pct')">涨幅${sectorSortArrow('pct')}</span>
+                    </div>
+                    ${rows}
+                </div>`;
+        }
+
+        async function fetchZtCounts() {
+            try {
+                const r = await fetch('/api/zt_counts');
+                if (!r.ok) return null;
+                return await r.json();
+            } catch (e) {
+                console.error('获取实时板块涨停数失败:', e);
+                return null;
+            }
+        }
+
+        async function refreshKplSectorsPanel() {
+            const [data, zt] = await Promise.all([fetchKplSectors(), fetchZtCounts()]);
+            // 盘中用实时涨停统计；无涨停数据时回退当日题材统计
+            if (zt && zt.total > 0) {
+                ztRealtimeByCode = zt.counts_by_code || {};
+                ztRealtimeByName = zt.counts_by_name || {};
+                // 实时涨停个股：s[12] 所属板块按 、/, 拆分
+                ztRealtimeStocks.clear();
+                (zt.stocks || []).forEach(st => {
+                    const bc = baseCodeOf(st.code);
+                    if (!bc) return;
+                    const names = String(st.plates || '')
+                        .replace(/[,，]/g, '、').split('、')
+                        .map(n => n.trim()).filter(Boolean);
+                    if (names.length) ztRealtimeStocks.set(bc, names);
+                });
+            }
+            // 涨停复盘个股概念(与APP一致)，独立于涨停总数
+            if (zt) ztFupanPlates = zt.fupan_plates || {};
+            // 涨停复盘个股原因全文(悬停tooltip用)
+            if (zt) ztFupanReasons = zt.fupan_reasons || {};
+            // 同步进按日期归档，供历史日回看
+            if (zt && zt.fupan_date) {
+                const key = String(zt.fupan_date).replace(/-/g, '');
+                fupanByDate[key] = { plates: ztFupanPlates, reasons: ztFupanReasons };
+            }
+            const el = document.getElementById('marketMovement');
+            if (el) el.innerHTML = renderKplSectors(data);
+            // 实时个股板块加载后，重绘当前涨停个股标签(最新交易日才会用到)
+            if (currentSelectedDate && currentSelectedPlate !== '__DOWNLIMIT__') {
+                renderStockTags(currentSelectedPlate, currentSelectedDate);
+            }
+        }
+
+        // ========== 主题新闻模块 ==========
+        // 按交易日存储，新交易日自动重置
+        const themeCacheDate = localStorage.getItem('themeCacheDate') || '';
+        const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, ''); // YYYYMMDD
+        let lastThemeNames, oldThemeNames;
+        if (themeCacheDate === todayStr) {
+            lastThemeNames = JSON.parse(localStorage.getItem('lastThemeNames') || '[]');
+            oldThemeNames = JSON.parse(localStorage.getItem('oldThemeNames') || '[]');
+        } else {
+            // 新的一天，自动清空重新开始
+            lastThemeNames = [];
+            oldThemeNames = [];
+            localStorage.setItem('themeCacheDate', todayStr);
+        }
+
+        async function fetchThemeNews() {
+            try {
+                const r = await fetch(THEME_NEWS_API);
+                if (!r.ok) return null;
+                const j = await r.json();
+                if (j.data && Array.isArray(j.data)) {
+                    return j.data;
+                }
+            } catch (e) {
+                console.error('获取主题新闻数据失败:', e);
+            }
+            return null;
+        }
+
+        function renderThemeNews(items) {
+            if (!items || items.length === 0) return '<span style="color:#555;font-size:10px;">无数据</span>';
+
+            const currentNames = items.map(item => item.themeName || '').filter(Boolean);
+
+            // 对比上次数据，找出新增和被移除的
+            const newNames = lastThemeNames.length > 0
+                ? currentNames.filter(n => !lastThemeNames.includes(n))
+                : []; // 首次加载不算新增
+
+            // 被移除的放入旧数据
+            const removedNames = lastThemeNames.length > 0
+                ? lastThemeNames.filter(n => !currentNames.includes(n))
+                : [];
+
+            // 合并到旧数据列表（去重）
+            removedNames.forEach(n => {
+                if (!oldThemeNames.includes(n)) {
+                    oldThemeNames.unshift(n); // 新移除的放最前面
+                }
+            });
+
+            // 更新lastThemeNames并持久化
+            lastThemeNames = [...currentNames];
+            localStorage.setItem('lastThemeNames', JSON.stringify(lastThemeNames));
+            localStorage.setItem('oldThemeNames', JSON.stringify(oldThemeNames));
+
+            let html = '';
+
+            // 新数据标签
+            if (currentNames.length > 0) {
+                html += '<span class="theme-group-label">新数据</span>';
+                html += currentNames.map(name => {
+                    const isNew = newNames.includes(name);
+                    const cls = isNew ? 'theme-tag new' : 'theme-tag';
+                    return `<span class="${cls}" onclick="selectPlate('${escapeHtml(name)}')">${escapeHtml(name)}</span>`;
+                }).join('');
+            }
+
+            // 旧数据标签
+            if (oldThemeNames.length > 0) {
+                html += '<span class="theme-group-label" style="margin-left:8px;">旧数据</span>';
+                html += oldThemeNames.map(name => {
+                    return `<span class="theme-tag" style="color:#999;border-color:#333;background:#111;" onclick="selectPlate('${escapeHtml(name)}')">${escapeHtml(name)}</span>`;
+                }).join('');
+            }
+
+            return html;
+        }
+
+        function startMarketMovementRefresh() {
+            stopMarketMovementRefresh();
+            marketMovementTimer = setInterval(async () => {
+                await refreshKplSectorsPanel();
+                // 同时刷新市场情绪
+                await fetchAndRenderMood();
+                // 同时刷新量能数据
+                await fetchAndRenderCap();
+                // 同时刷新主题新闻
+                const themeData = await fetchThemeNews();
+                const themeContainer = document.getElementById('themeNewsTags');
+                if (themeContainer) {
+                    themeContainer.innerHTML = renderThemeNews(themeData);
+                }
+            }, CACHE_EXPIRE_TODAY);
+        }
+
+        function stopMarketMovementRefresh() {
+            if (marketMovementTimer) {
+                clearInterval(marketMovementTimer);
+                marketMovementTimer = null;
+            }
+        }
+
+        // ========== 市场情绪模块 ==========
+        async function fetchAndRenderMood() {
+            try {
+                const r = await fetch(MARKET_MOOD_API, { method: 'POST' });
+                if (!r.ok) return;
+                const j = await r.json();
+                if (j.list) {
+                    const d = j.list;
+                    const el = document.getElementById('marketMood');
+                    if (el) {
+                        el.innerHTML = renderMoodBar(d);
+                    }
+                }
+            } catch (e) {
+                console.error('获取市场情绪失败:', e);
+            }
+        }
+
+        function renderMoodBar(d) {
+            if (!d) return '';
+            return `<div class="mood-stats">
+                <span class="mood-item mood-up">上涨 <b>${d.SZJS || 0}</b></span>
+                <span class="mood-item mood-zt">涨停 <b>${d.ZTJS || 0}</b></span>
+                <span class="mood-item mood-down">下跌 <b>${d.XDJS || 0}</b></span>
+                <span class="mood-item mood-dt">跌停 <b>${d.DTJS || 0}</b></span>
+            </div>`;
+        }
+
+        // ========== 量能数据模块 ==========
+        async function fetchCapData() {
+            try {
+                const r = await fetch(CAP_API);
+                if (!r.ok) return null;
+                const j = await r.json();
+                if (j && j.info) return j.info;
+            } catch (e) {
+                console.error('获取量能数据失败:', e);
+            }
+            return null;
+        }
+
+        function renderCapBar(info) {
+            if (!info) return '<div class="mood-bar" style="color:#555;font-size:11px;padding:6px 8px;">量能数据加载中...</div>';
+            const lastVal = parseFloat(info.last) || 0;
+            const yclnStr = info.yclnstr || '';
+            const csbl = parseFloat(info.csbl) || 0;
+            // 接口 color 可能是字符串'1'/'2'，也可能已变成数字 1/2，统一转成字符串比较
+            const color = String(info.color) === '1' ? '#ff3333' : (String(info.color) === '2' ? '#00cc00' : '#cbb98f');
+            const isUp = csbl >= 0;
+            const actualYi = lastVal >= 10000 ? (lastVal / 10000).toFixed(0) : lastVal.toFixed(0);
+            const chgText = isUp ? `+${csbl.toFixed(2)}%` : `${csbl.toFixed(2)}%`;
+            return `<div class="mood-bar" style="padding:6px 8px;background:#111;border-bottom:1px solid #333;">
+                <div style="font-size:12px;color:#cbb98f;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+                    <span>实际量能 <b style="color:${color};font-size:14px;">${actualYi}亿</b></span>
+                    <span>预测量能 <b style="color:${color};font-size:14px;">${yclnStr}</b></span>
+                </div>
+            </div>`;
+        }
+
+        async function fetchAndRenderCap() {
+            try {
+                const info = await fetchCapData();
+                const el = document.getElementById('marketCap');
+                if (el) el.innerHTML = renderCapBar(info);
+            } catch (e) {
+                console.error('获取量能失败:', e);
+            }
+        }
+
+        // ========== 每日额外数据模块(量能+连板统计,缓存到本地) ==========
+        // 写入每日额外数据缓存(量能+连板统计)
+        async function setDailyExtraCache(date, capInfo, lianbanTotals) {
+            try {
+                const payload = {
+                    date,
+                    timestamp: Date.now(),
+                    cap: capInfo || null,
+                    lianban: lianbanTotals || null
+                };
+                await fetch('/api/daily_extra_cache', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                console.error('缓存每日额外数据失败:', e);
+            }
+        }
+
+        // 读取每日额外数据缓存
+        async function getDailyExtraCache(date) {
+            try {
+                const r = await fetch(`/api/daily_extra_cache?date=${date}`);
+                if (!r.ok) return null;
+                const data = await r.json();
+                return data || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 获取指定日期的量能数据(当日从API获取并缓存,历史从缓存读取)
+        async function fetchCapForDate(date) {
+            const isToday = date === getCurrentDateStr();
+            if (isToday) {
+                // 当日从API实时获取
+                const info = await fetchCapData();
+                if (info) return info;
+                // API失败则读缓存
+                const cache = await getDailyExtraCache(date);
+                return cache && cache.cap ? cache.cap : null;
+            } else {
+                // 历史日期从缓存读取
+                const cache = await getDailyExtraCache(date);
+                return cache && cache.cap ? cache.cap : null;
+            }
+        }
+
+        // 渲染每日额外数据(实际量能+连板统计)
+        function renderDailyExtra(capInfo, lianbanTotals, date) {
+            let html = '<div style="display:flex;flex-direction:column;gap:1px;">';
+            // 实际量能(可点击显示折线图)
+            if (capInfo) {
+                const lastVal = parseFloat(capInfo.last) || 0;
+                const csbl = parseFloat(capInfo.csbl) || 0;
+                // 接口 color 可能是字符串'1'/'2'，也可能已变成数字 1/2，统一转成字符串比较
+                const color = String(capInfo.color) === '1' ? '#ff3333' : (String(capInfo.color) === '2' ? '#00cc00' : '#cbb98f');
+                const actualYi = lastVal >= 10000 ? (lastVal / 10000).toFixed(0) : lastVal.toFixed(0);
+                const chgText = csbl >= 0 ? `+${csbl.toFixed(2)}%` : `${csbl.toFixed(2)}%`;
+                html += `<div style="font-size:10px;color:#cbb98f;display:flex;gap:6px;align-items:center;cursor:pointer;" onclick="renderCapChart()" title="点击查看量能折线图">
+                    <span>实际量能 <b style="color:${color};">${actualYi}亿</b></span>
+                    <span style="color:${color};">${chgText}</span>
+                </div>`;
+            } else {
+                html += '<div style="font-size:10px;color:#555;">量能: --</div>';
+            }
+            // 连板统计
+            if (lianbanTotals) {
+                html += `<div style="font-size:10px;display:flex;gap:4px;align-items:center;">
+                    <span style="color:#cbb98f;">连板:</span>
+                    <span style="cursor:pointer;" onclick="filterByLianbanForDate('first','${date}')">首板<b style="color:#DCDCDC;">${lianbanTotals.first}</b></span>
+                    <span style="cursor:pointer;" onclick="filterByLianbanForDate('second','${date}')">二板<b style="color:#87CEEB;">${lianbanTotals.second}</b></span>
+                    <span style="cursor:pointer;" onclick="filterByLianbanForDate('third','${date}')">三板<b style="color:#FFD700;">${lianbanTotals.third}</b></span>
+                    <span style="cursor:pointer;" onclick="filterByLianbanForDate('fourth','${date}')">四板<b style="color:#bc8cff;">${lianbanTotals.fourth}</b></span>
+                    <span style="cursor:pointer;" onclick="filterByLianbanForDate('higher','${date}')">更高<b style="color:#ff3333;">${lianbanTotals.higher}</b></span>
+                </div>`;
+            } else {
+                html += '<div style="font-size:10px;color:#555;">连板: --</div>';
+            }
+            html += '</div>';
+            return html;
+        }
+
+        // 获取并渲染某日的额外数据(实际量能+连板统计)
+        async function fetchAndRenderDailyExtra(date, items) {
+            const el = document.getElementById(`extra-${date}`);
+            if (!el) return;
+
+            // 连板统计从items计算
+            const lianbanTotals = items && items.length > 0 ? countLianbanTotals(items) : null;
+
+            // 量能数据
+            const isToday = date === getCurrentDateStr();
+            let capInfo = null;
+            if (isToday) {
+                capInfo = await fetchCapData();
+            }
+            // 读缓存(历史日期或当日API失败时)
+            const cache = await getDailyExtraCache(date);
+            if (!capInfo && cache && cache.cap) {
+                capInfo = cache.cap;
+            }
+
+            // 保存量能数据到内存(用于折线图)
+            if (capInfo) {
+                capDataByDate.set(date, capInfo);
+            }
+
+            // 渲染
+            el.innerHTML = renderDailyExtra(capInfo, lianbanTotals, date);
+
+            // 缓存到文件
+            if (isToday && capInfo) {
+                await setDailyExtraCache(date, capInfo, lianbanTotals);
+            } else if (!cache) {
+                await setDailyExtraCache(date, capInfo, lianbanTotals);
+            }
+        }
+
+        // 渲染量能折线图
+        function renderCapChart() {
+            const container = document.getElementById('chartContainer');
+            if (!container) return;
+
+            if (!chartInstance) {
+                initChart();
+                if (!chartInstance) return;
+            }
+
+            container.classList.remove('empty');
+
+            const dates = [];
+            const values = [];
+
+            tradingDays.slice(-DEFAULT_DAYS).forEach(date => {
+                const capInfo = capDataByDate.get(date);
+                let capYi = 0;
+                if (capInfo && capInfo.last) {
+                    capYi = parseFloat(capInfo.last) / 10000; // 转换为亿
+                }
+                values.push(capYi.toFixed(1));
+                dates.push(formatDate(date));
+            });
+
+            // 倒序显示（最新日期在最左边）
+            dates.reverse();
+            values.reverse();
+
+            const chartTitle = '实际量能(亿)';
+            const lineColor = '#ff3333';
+            const valueColor = '#ff3333';
+
+            const option = {
+                backgroundColor: '#0a0a0a',
+                grid: {
+                    top: 50,
+                    right: 20,
+                    bottom: 35,
+                    left: 40
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(26, 26, 26, 0.95)',
+                    borderColor: lineColor,
+                    textStyle: {
+                        color: '#DCDCDC'
+                    },
+                    formatter: function(params) {
+                        const p = params[0];
+                        return `<strong>${p.name}</strong><br/>${chartTitle}: <span style="color:${valueColor};">${p.value}</span> 亿`;
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLine: { lineStyle: { color: '#555' } },
+                    axisLabel: {
+                        color: '#888',
+                        fontSize: 10,
+                        rotate: 45
+                    },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 0,
+                    axisLine: { lineStyle: { color: '#555' } },
+                    axisLabel: {
+                        color: '#888',
+                        fontSize: 10
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#222',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    name: chartTitle,
+                    type: 'line',
+                    data: values,
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    lineStyle: {
+                        color: lineColor,
+                        width: 2
+                    },
+                    itemStyle: {
+                        color: lineColor,
+                        borderColor: '#fff',
+                        borderWidth: 1
+                    },
+                    label: {
+                        show: true,
+                        position: 'top',
+                        color: lineColor,
+                        fontSize: 10,
+                        fontWeight: 'bold',
+                        formatter: '{c}亿'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(255, 51, 51, 0.3)' },
+                            { offset: 1, color: 'rgba(255, 51, 51, 0.05)' }
+                        ])
+                    }
+                }]
+            };
+
+            chartInstance.setOption(option);
+        }
+
+        // ========== 自选板块模块 ==========
+        let customPlates = [];
+        const CUSTOM_PLATES_KEY = 'custom_plates';
+
+        function loadCustomPlates() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_PLATES_KEY);
+                if (raw) {
+                    customPlates = JSON.parse(raw);
+                } else {
+                    customPlates = [];
+                }
+            } catch (e) {
+                console.error('读取自选板块失败:', e);
+                customPlates = [];
+            }
+        }
+
+        function saveCustomPlates() {
+            try {
+                localStorage.setItem(CUSTOM_PLATES_KEY, JSON.stringify(customPlates));
+            } catch (e) {
+                console.error('保存自选板块失败:', e);
+            }
+        }
+
+        function addCustomPlate(name) {
+            if (!customPlates.includes(name)) {
+                customPlates.push(name);
+                saveCustomPlates();
+                renderCustomPlates();
+            }
+        }
+
+        function removeCustomPlate(name) {
+            customPlates = customPlates.filter(p => p !== name);
+            saveCustomPlates();
+            renderCustomPlates();
+        }
+
+        function isCustomPlate(name) {
+            return customPlates.includes(name);
+        }
+
+        // 加载板块涨停原因 - 优先从对应日期的缓存获取
+        async function loadPlateReason(plateName, date) {
+            // 1. 先从内存中的plateDescByDate查找
+            const descMap = plateDescByDate.get(date);
+            if (descMap && descMap.has(plateName)) {
+                return descMap.get(plateName);
+            }
+            // 2. 从文件缓存读取
+            const cacheData = await getPlateStocksCache(date);
+            if (cacheData && cacheData.descriptions && cacheData.descriptions[plateName]) {
+                // 同步到内存
+                if (!plateDescByDate.has(date)) plateDescByDate.set(date, new Map());
+                plateDescByDate.get(date).set(plateName, cacheData.descriptions[plateName]);
+                return cacheData.descriptions[plateName];
+            }
+            // 3. 如果是当日，从API获取
+            const today = tradingDays.length > 0 ? tradingDays[tradingDays.length - 1] : '';
+            if (date === today) {
+                const platesData = await fetchPlates();
+                if (platesData && platesData.items) {
+                    const plate = platesData.items.find(p => p.name === plateName);
+                    if (plate && plate.description) {
+                        // 缓存到内存
+                        if (!plateDescByDate.has(date)) plateDescByDate.set(date, new Map());
+                        plateDescByDate.get(date).set(plateName, plate.description);
+                        return plate.description;
+                    }
+                }
+            }
+            return '';
+        }
+
+        let reasonToken = 0; // 防止异步原因返回互相覆盖
+
+        function selectPlate(plateName, date) {
+            document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+            document.querySelectorAll(`tr[data-plate-name="${plateName}"]`).forEach(r => {
+                r.classList.add('selected');
+            });
+
+            const isDownlimit = plateName === '__DOWNLIMIT__';
+            const displayDate = date || (tradingDays.length > 0 ? tradingDays[tradingDays.length - 1] : '');
+            
+            currentSelectedPlate = plateName;
+            currentSelectedDate = displayDate;
+            // 选中某日时，后台预取该日所有缺失板块的爆发原因并缓存到本地
+            prefetchBoomReasonsForDate(displayDate);
+            // 拉取该日复盘概念/原因归档(历史日也能显示当天概念，而非回退到kptt单板块)
+            ensureFupanForDate(displayDate);
+            // 刷新下方板块涨停原因一览(当前选中高亮)
+            renderPlateReasonList(displayDate);
+            
+            // 清除连板筛选
+            currentLianbanFilter = null;
+            document.querySelectorAll('.lb-stat').forEach(el => el.classList.remove('active'));
+
+            // 图表
+            renderChart(plateName);
+
+            // 原因解读
+            const reasonText = document.getElementById('reasonText');
+            const reasonDate = document.getElementById('reasonDate');
+            const reasonLabel = document.getElementById('reasonLabel');
+            if (reasonLabel) reasonLabel.textContent = '涨停原因解读：';
+            reasonText.classList.remove('wrap');
+            const myReasonToken = ++reasonToken;
+            if (displayDate && displayDate.length === 8) {
+                reasonDate.textContent = displayDate.slice(0,4) + '-' + displayDate.slice(4,6) + '-' + displayDate.slice(6,8) + ' ';
+                reasonDate.style.color = isDownlimit ? '#00cc00' : '#FFD700';
+            } else {
+                reasonDate.textContent = '';
+            }
+            if (isDownlimit) {
+                reasonText.textContent = '跌停个股列表';
+            } else {
+                // 优先取本地缓存的板块爆发原因(历史日期可用)
+                const cached = findBoomReason(plateName, displayDate);
+                if (cached) {
+                    if (reasonLabel) reasonLabel.textContent = '爆发原因：';
+                    reasonText.classList.add('wrap');
+                    reasonText.textContent = cached.reason;
+                } else {
+                    reasonText.textContent = '加载中...';
+                    const plate = (plateApiDataByDate.get(displayDate) || []).find(p => p.name === plateName);
+                    const onlyLatest = displayDate === latestTradingDay();
+                    // 串行：先取板块爆发原因(与APP一致)，再回退原因解读；保证有终态，不会停在“加载中”
+                    (async () => {
+                        if (onlyLatest && plate && plate.code) {
+                            try {
+                                const d = await fetchBoomReason(plate.code, plateName, displayDate);
+                                if (myReasonToken !== reasonToken) return;
+                                if (d && d.boom_reason) {
+                                    if (reasonLabel) reasonLabel.textContent = '爆发原因：';
+                                    reasonText.classList.add('wrap');
+                                    reasonText.textContent = d.boom_reason;
+                                    renderPlateReasonList(displayDate); // 新拿到的原因同步到一览面板
+                                    return;
+                                }
+                            } catch (e) { /* 忽略，走回退 */ }
+                        }
+                        let r = '';
+                        try {
+                            r = await Promise.race([
+                                loadPlateReason(plateName, displayDate),
+                                new Promise(res => setTimeout(() => res(''), 8000))
+                            ]);
+                        } catch (e) { r = ''; }
+                        if (myReasonToken !== reasonToken) return;
+                        reasonText.textContent = r || '暂无爆发原因';
+                    })();
+                }
+            }
+
+            // 个股展示
+            const stockTagsLabel = document.querySelector('.stock-tags-label');
+            if (isDownlimit) {
+                if (stockTagsLabel) stockTagsLabel.textContent = '跌停个股：';
+                renderDownlimitStockTags(displayDate);
+            } else {
+                if (stockTagsLabel) stockTagsLabel.textContent = '涨停个股：';
+                renderStockTags(plateName, displayDate);
+            }
+        }
+
+        // ========== 板块爆发原因(本地缓存) ==========
+        // boomReasonCache: { YYYYMMDD: { 板块名: {code, reason, ts} } }
+        let boomReasonCache = {};
+        let boomPrefetchedDates = new Set(); // 已触发过预取的日期，避免重复批量请求
+
+        async function loadBoomReasonCache() {
+            try {
+                const r = await fetch('/api/boom_cache');
+                if (r.ok) boomReasonCache = (await r.json()) || {};
+            } catch (e) {
+                console.error('加载爆发原因缓存失败:', e);
+            }
+        }
+
+        // 只取该日期当天的缓存，历史日期不用当日原因替代
+        function findBoomReason(name, date) {
+            if (!boomReasonCache || !name || !date) return null;
+            const rec = boomReasonCache[date] && boomReasonCache[date][name];
+            return (rec && rec.reason) ? rec : null;
+        }
+
+        async function fetchBoomReason(code, name, date) {
+            try {
+                const params = new URLSearchParams({ code: code });
+                if (name) params.set('name', name);
+                if (date) params.set('date', date);
+                const r = await fetch('/api/boom_reason?' + params.toString());
+                if (!r.ok) return null;
+                const j = await r.json();
+                if (j && j.error) return null;
+                if (j && j.boom_reason && name && date) {
+                    if (!boomReasonCache[date]) boomReasonCache[date] = {};
+                    boomReasonCache[date][name] = { code: code, reason: j.boom_reason, ts: Date.now() / 1000 };
+                }
+                return j;
+            } catch (e) {
+                console.error('获取爆发原因失败:', e);
+                return null;
+            }
+        }
+
+        // 预取指定日期表格板块的爆发原因(限并发，只补缺失，拉取后写入本地缓存)
+        async function prefetchBoomReasonsForDate(date) {
+            if (!date) date = latestTradingDay();
+            if (!date || boomPrefetchedDates.has(date)) return;
+            const sectors = plateApiDataByDate.get(date);
+            if (!sectors || sectors.length === 0) return;
+            boomPrefetchedDates.add(date);
+            const missing = sectors.filter(s => s.code && !(boomReasonCache[date] && boomReasonCache[date][s.name]));
+            if (missing.length === 0) return;
+            console.log('[爆发原因] 预取', date, '板块:', missing.length);
+            await mapLimit(missing, 3, s => fetchBoomReason(s.code, s.name, date));
+            // 若当前选中的就是该日板块，顺手刷新原因栏
+            if (currentSelectedDate === date && currentSelectedPlate && currentSelectedPlate !== '__DOWNLIMIT__') {
+                const cached = findBoomReason(currentSelectedPlate, date);
+                const label = document.getElementById('reasonLabel');
+                const text = document.getElementById('reasonText');
+                if (cached && label && text) {
+                    label.textContent = '爆发原因：';
+                    text.classList.add('wrap');
+                    text.textContent = cached.reason;
+                }
+            }
+            // 原因补齐后，若当前正展示该日(或尚未选日期)则刷新一览面板
+            if (!currentSelectedDate || currentSelectedDate === date) {
+                renderPlateReasonList(date);
+            }
+        }
+
+        // 兼容旧调用：预取最新交易日
+        function prefetchTodayBoomReasons() {
+            return prefetchBoomReasonsForDate(latestTradingDay());
+        }
+
+        // 连板数 → 带颜色的"N板"文案(与个股标签同色系：5+红 4紫 3金 2天蓝)
+        function prLianbanHtml(lb) {
+            if (lb < 2) return '';
+            let color = '#87CEEB';
+            if (lb >= 5) color = '#ff3333';
+            else if (lb === 4) color = '#bc8cff';
+            else if (lb === 3) color = '#FFD700';
+            return `<span style="color:${color};font-weight:bold;">${lb}板</span>`;
+        }
+
+        // 渲染：涨停个股下方的板块涨停原因一览
+        // 每行 = 板块名：爆发原因 (个股1 N板、个股2 M板…)，可点击选中，当前选中高亮
+        function renderPlateReasonList(date) {
+            const el = document.getElementById('plateReasonList');
+            if (!el) return;
+            if (!date) { el.innerHTML = ''; return; }
+            const sectors = plateApiDataByDate.get(date);
+            if (!sectors || sectors.length === 0) { el.innerHTML = ''; return; }
+            const items = stockItemsByDate.get(date);
+            const plateMap = (items && items.length) ? buildPlateStocksMap(items) : new Map();
+            const list = sectors.slice().sort((a, b) =>
+                (b.uplimit || 0) - (a.uplimit || 0) || (b.amount || 0) - (a.amount || 0));
+            const activePlate = currentSelectedPlate || '';
+            el.innerHTML = list.map(p => {
+                const cached = findBoomReason(p.name, date);
+                const reason = (cached && cached.reason) ? cached.reason : '';
+                let stocks = plateMap.get(p.name) || [];
+                stocks = stocks.slice().sort((a, b) => (b.lianban || 0) - (a.lianban || 0));
+                const stockStr = stocks.map(s =>
+                    `<span class="pr-stock">${escapeHtml(s.name)}${prLianbanHtml(s.lianban || 0)}</span>`
+                ).join('、');
+                const active = (p.name === activePlate) ? ' active' : '';
+                const reasonHtml = reason ? `<span class="pr-reason">：${escapeHtml(reason)}</span>` : '';
+                const stocksHtml = stockStr ? ` (<span class="pr-stocks">${stockStr}</span>)` : '';
+                return `<div class="plate-reason-line${active}" onclick="selectPlate('${escapeHtml(p.name)}','${date}')">`
+                    + `<span class="pr-name">${escapeHtml(p.name)}</span>${reasonHtml}${stocksHtml}</div>`;
+            }).join('');
+        }
+
+        // 精选板块点击：联动涨停个股 + 显示板块爆发原因
+        async function selectSector(code, name) {
+            selectPlate(name); // 保留原有联动：表格高亮/折线图/涨停个股
+
+            const myToken = ++reasonToken; // 覆盖 selectPlate 发起的原因请求
+            const reasonText = document.getElementById('reasonText');
+            const reasonLabel = document.getElementById('reasonLabel');
+            const reasonDate = document.getElementById('reasonDate');
+            if (reasonLabel) reasonLabel.textContent = '爆发原因：';
+            if (reasonDate) {
+                reasonDate.textContent = name + ' ';
+                reasonDate.style.color = '#FFD700';
+            }
+            reasonText.classList.add('wrap');
+            reasonText.textContent = '加载中...';
+
+            const today = latestTradingDay();
+            const d = await fetchBoomReason(code, name, today);
+            if (myToken !== reasonToken) return;
+            const fallback = findBoomReason(name, today);
+            reasonText.textContent = (d && d.boom_reason) || (fallback && fallback.reason) || '暂无爆发原因';
+        }
+
+        function renderCustomPlates() {
+            const container = document.getElementById('customPlates');
+            if (!container) return;
+            
+            if (customPlates.length === 0) {
+                container.innerHTML = '<span style="color:#555;font-size:11px;">右键板块可加入自选</span>';
+                return;
+            }
+            
+            container.innerHTML = customPlates.map(name => `
+                <span class="custom-plate-tag" data-name="${escapeHtml(name)}" onclick="event.stopPropagation(); selectPlate('${escapeHtml(name)}')">
+                    ${escapeHtml(name)}
+                    <span class="remove-btn" onclick="event.stopPropagation(); removeCustomPlate('${escapeHtml(name)}')">×</span>
+                </span>
+            `).join('');
+        }
+
+        let currentRightClickPlate = null;
+
+        function showContextMenu(e, plateName) {
+            e.preventDefault();
+            e.stopPropagation();
+            currentRightClickPlate = plateName;
+            
+            const menu = document.getElementById('contextMenu');
+            const addItem = document.getElementById('menuAdd');
+            const removeItem = document.getElementById('menuRemove');
+            
+            const isCustom = isCustomPlate(plateName);
+            addItem.classList.toggle('disabled', isCustom);
+            removeItem.classList.toggle('disabled', !isCustom);
+            
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+            menu.classList.add('show');
+        }
+
+        function hideContextMenu() {
+            document.getElementById('contextMenu').classList.remove('show');
+            currentRightClickPlate = null;
+        }
+
+        function handleMenuAdd() {
+            if (currentRightClickPlate && !isCustomPlate(currentRightClickPlate)) {
+                addCustomPlate(currentRightClickPlate);
+            }
+            hideContextMenu();
+        }
+
+        function handleMenuRemove() {
+            if (currentRightClickPlate && isCustomPlate(currentRightClickPlate)) {
+                removeCustomPlate(currentRightClickPlate);
+            }
+            hideContextMenu();
+        }
+
+        function clearExpiredCache() {
+            try {
+                const now = Date.now();
+                const today = getCurrentDateStr();
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith(CACHE_KEY_PREFIX)) {
+                        try {
+                            const raw = localStorage.getItem(key);
+                            if (!raw) continue;
+                            const data = JSON.parse(raw);
+                            const expire = data.date === today 
+                                ? CACHE_EXPIRE_TODAY 
+                                : CACHE_EXPIRE_HISTORY;
+                            if ((now - data.timestamp) >= expire) {
+                                localStorage.removeItem(key);
+                            }
+                        } catch (e) {
+                            localStorage.removeItem(key);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('清理过期缓存失败:', e);
+            }
+        }
+
+        function exportCache() {
+            const cacheData = {};
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith(CACHE_KEY_PREFIX)) {
+                        const raw = localStorage.getItem(key);
+                        if (raw) {
+                            cacheData[key] = JSON.parse(raw);
+                        }
+                    }
+                }
+                const blob = new Blob([JSON.stringify(cacheData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `stock_cache_${getCurrentDateStr()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                console.log(`[导出缓存] 共导出 ${Object.keys(cacheData).length} 条记录`);
+            } catch (e) {
+                console.error('导出缓存失败:', e);
+                alert('导出失败');
+            }
+        }
+
+        function importCache() {
+            document.getElementById('importFile').click();
+        }
+
+        function handleImportFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const cacheData = JSON.parse(e.target.result);
+                    let count = 0;
+                    for (const key in cacheData) {
+                        if (key.startsWith(CACHE_KEY_PREFIX) || key.startsWith(INDEX_CACHE_PREFIX)) {
+                            localStorage.setItem(key, JSON.stringify(cacheData[key]));
+                            count++;
+                        }
+                    }
+                    console.log(`[导入缓存] 共导入 ${count} 条记录`);
+                    alert(`成功导入 ${count} 条缓存数据，请刷新页面`);
+                } catch (e) {
+                    console.error('导入缓存失败:', e);
+                    alert('导入失败，文件格式错误');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function getCurrentDateStr() {
+            const now = new Date();
+            return `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+        }
+        // 最新交易日(来自 tradingDays)。周末/节假日 getCurrentDateStr() 不是交易日，
+        // 凡涉及"是否当日/当日数据"的判断都应使用本函数，否则预取/联网补取会落空。
+        function latestTradingDay() {
+            return (tradingDays && tradingDays.length) ? tradingDays[tradingDays.length - 1] : '';
+        }
+
+        // ========== 图表模块 ==========
+        function initChart() {
+            const container = document.getElementById('chartContainer');
+            if (!container || typeof echarts === 'undefined') return;
+            chartInstance = echarts.init(container);
+            chartInstance.on('click', () => {});
+        }
+
+        function renderChart(plateName) {
+            const container = document.getElementById('chartContainer');
+            if (!container) return;
+
+            if (!chartInstance) {
+                initChart();
+                if (!chartInstance) return;
+            }
+
+            container.classList.remove('empty');
+
+            const dates = [];
+            const values = [];
+
+            tradingDays.slice(-DEFAULT_DAYS).forEach(date => {
+                let count = 0;
+                if (plateName === '全部') {
+                    count = totalByDate.get(date) || 0;
+                } else if (plateName === '__DOWNLIMIT__') {
+                    const dtData = downLimitDataByDate.get(date);
+                    count = dtData ? dtData.length : 0;
+                } else {
+                    const apiItems = plateApiDataByDate.get(date);
+                    if (apiItems) {
+                        const plate = apiItems.find(p => p.name === plateName);
+                        if (plate && plate.uplimit !== undefined && plate.uplimit !== null) {
+                            count = plate.uplimit;
+                        }
+                    }
+                    if (count === 0) {
+                        const plateStats = plateDataByDate.get(date);
+                        count = plateStats ? (plateStats.get(plateName) || 0) : 0;
+                    }
+                }
+                values.push(count);
+                dates.push(formatDate(date));
+            });
+
+            // 倒序显示（最新日期在最左边，与表格一致）
+            dates.reverse();
+            values.reverse();
+
+            const isDownlimit = plateName === '__DOWNLIMIT__';
+            const chartTitle = isDownlimit ? '跌停数量' : plateName;
+            const lineColor = isDownlimit ? '#00cc00' : '#ff3333';
+            const valueColor = isDownlimit ? '#00cc00' : '#ff3333';
+
+            const option = {
+                backgroundColor: '#0a0a0a',
+                grid: {
+                    top: 50,
+                    right: 20,
+                    bottom: 35,
+                    left: 40
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(26, 26, 26, 0.95)',
+                    borderColor: lineColor,
+                    textStyle: {
+                        color: '#DCDCDC'
+                    },
+                    formatter: function(params) {
+                        const p = params[0];
+                        return `<strong>${p.name}</strong><br/>${chartTitle}: <span style="color:${valueColor};">${p.value}</span> 只`;
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLine: { lineStyle: { color: '#555' } },
+                    axisLabel: {
+                        color: '#888',
+                        fontSize: 10,
+                        rotate: 45
+                    },
+                    axisTick: { show: false }
+                },
+                yAxis: {
+                    type: 'value',
+                    min: 0,
+                    axisLine: { lineStyle: { color: '#555' } },
+                    axisLabel: {
+                        color: '#888',
+                        fontSize: 10
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#222',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                series: [{
+                    name: chartTitle,
+                    type: 'line',
+                    data: values,
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    lineStyle: {
+                        color: lineColor,
+                        width: 2
+                    },
+                    itemStyle: {
+                        color: lineColor,
+                        borderColor: '#fff',
+                        borderWidth: 1
+                    },
+                    label: {
+                        show: true,
+                        position: 'top',
+                        color: lineColor,
+                        fontSize: 10,
+                        fontWeight: 'bold',
+                        formatter: '{c}'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(255, 51, 51, 0.3)' },
+                            { offset: 1, color: 'rgba(255, 51, 51, 0.05)' }
+                        ])
+                    }
+                }]
+            };
+
+            chartInstance.setOption(option);
+        }
+
+        function clearChart() {
+            const container = document.getElementById('chartContainer');
+            if (!container) return;
+            container.classList.add('empty');
+            if (chartInstance) {
+                chartInstance.clear();
+            }
+        }
+        function formatDate(s) {
+            if (!s || s.length !== 8) return s;
+            return `${s.substring(0,4)}-${s.substring(4,6)}-${s.substring(6,8)}`;
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // ========== 数据获取 ==========
+        async function fetchTradingDays() {
+            try {
+                const r = await fetch(TRADING_DAY_API);
+                const j = await r.json();
+                if (j.errorCode === 0 && j.data && Array.isArray(j.data)) return j.data;
+            } catch (e) { console.error('获取交易日失败:', e); }
+            return null;
+        }
+
+        async function fetchStockData(date, forceRemote) {
+            const isToday = date === getCurrentDateStr();
+
+            // 强制刷新(后台)时跳过本地缓存，直连接口
+            if (!forceRemote && isCacheValid(date, isToday)) {
+                const cache = getCache(date);
+                console.log(`[缓存命中] ${date} (${isToday ? '当日' : '历史'})`);
+                return cache.items || [];
+            }
+
+            if (!forceRemote) {
+                // 优先读本地文件缓存(磁盘秒开)，避免慢接口阻塞首屏
+                const fileCache = await getPlateStocksCache(date);
+                if (fileCache && Array.isArray(fileCache.items) && fileCache.items.length > 0) {
+                    if (isToday) {
+                        // 当日 localStorage 已过期：先用文件缓存渲染，标记后台刷新
+                        setCache(date, fileCache.items);
+                        todayNeedsRefresh = true;
+                        console.log(`[文件缓存命中] ${date} (当日，待后台刷新)`);
+                    } else {
+                        console.log(`[文件缓存命中] ${date} (历史)`);
+                    }
+                    return fileCache.items;
+                }
+
+                // 当日首屏无任何缓存：不阻塞，先返回空/过期缓存，由后台 refreshTodayData 拉取
+                if (isToday) {
+                    todayNeedsRefresh = true;
+                    const expired = getCache(date);
+                    if (expired && expired.items && expired.items.length > 0) {
+                        console.log(`[无缓存] ${date} (当日，使用过期缓存，待后台刷新)`);
+                        return expired.items;
+                    }
+                    console.log(`[无缓存] ${date} (当日，待后台刷新)`);
+                    return [];
+                }
+            }
+
+            // 历史无文件缓存 或 强制刷新：请求 pool/detail 接口
+            // 封单额 = 流通市值(non_restricted_capital) × 买封单量比例(buy_lock_volume_ratio)
+            const dateStr = formatDate(date);
+            const url = isToday
+                ? `${STOCK_API}?pool_name=limit_up`
+                : `${STOCK_API}?pool_name=limit_up&date=${dateStr}`;
+            try {
+                const r = await fetch(url);
+                const j = await r.json();
+                if (j.code === 20000 && j.data && Array.isArray(j.data)) {
+                    // 转换为兼容旧代码的数组格式
+                    const items = j.data.map(item => {
+                        const plates = (item.surge_reason && item.surge_reason.related_plates)
+                            ? item.surge_reason.related_plates.map(p => ({ id: p.plate_id, name: p.plate_name, reason: p.plate_reason || '' }))
+                            : [];
+                        // 封单额 = 流通市值 × 买封单量比例 (单位: 元)
+                        const fengdan = Math.round(
+                            (item.non_restricted_capital || 0) * (item.buy_lock_volume_ratio || 0)
+                        );
+                        // 连板天数 - 直接用接口返回的 limit_up_days 数字
+                        const limitUpDays = item.limit_up_days || 0;
+                        return [
+                            item.symbol || '',                          // [0] 代码
+                            item.stock_chi_name || '',                  // [1] 名称
+                            item.price || 0,                            // [2] 价格
+                            item.change_percent || 0,                   // [3] 涨跌幅
+                            fengdan,                                    // [4] 封单额(元)
+                            (item.surge_reason && item.surge_reason.stock_reason) || '', // [5] 涨停原因
+                            item.last_limit_up || 0,                    // [6] 最后封板时间
+                            item.limit_up_days > 0,                     // [7] 是否涨停
+                            plates,                                     // [8] 板块
+                            item.listed_date || 0,                      // [9] 上市日期
+                            item.turnover_ratio || 0,                   // [10] 换手率
+                            limitUpDays,                                // [11] 连板天数(数字)
+                            item.break_limit_up_times || 0,             // [12] 炸板次数
+                        ];
+                    });
+                    setCache(date, items);
+                    console.log(`[缓存写入] ${date} (${isToday ? '当日' : '历史'}) 共${items.length}只`);
+                    return items;
+                }
+            } catch (e) { console.error(`获取${date}数据失败:`, e); }
+
+            // 接口失败但有过期缓存，返回过期缓存作为兜底
+            const expiredCache = getCache(date);
+            if (expiredCache) {
+                console.log(`[使用过期缓存] ${date}`);
+                return expiredCache.items || [];
+            }
+
+            return [];
+        }
+
+        // ========== 开盘啦涨停题材数据 ==========
+        function codeToSymbol(code) {
+            if (/^(8|4|920)/.test(code)) return code + '.BJ';
+            if (/^(6|9)/.test(code)) return code + '.SS';
+            return code + '.SZ';
+        }
+
+        // 涨停幅度(用于个股标签着色与涨跌幅显示)
+        function limitUpPct(code, name) {
+            if (/^\*?ST/i.test(name)) return 0.05;
+            if (/^(300|301|688|689)/.test(code)) return 0.20;
+            if (/^(8|4|920)/.test(code)) return 0.30;
+            return 0.10;
+        }
+
+        // 开盘啦 StockList → 页面沿用的 items 数组格式
+        function convertKpttItems(stockList, sectorByCode) {
+            const rows = [];
+            (stockList || []).forEach(group => {
+                if (Array.isArray(group)) group.forEach(a => { if (Array.isArray(a)) rows.push(a); });
+            });
+            const seen = new Set();
+            const items = [];
+            rows.forEach(a => {
+                const code = String(a[0] || '');
+                if (!code || seen.has(code)) return;
+                seen.add(code);
+                const name = a[1] || '';
+                const lianban = Number(a[2]) || 0;
+                const sealTime = Number(a[3]) || 0;
+                const sectorName = sectorByCode.get(code) || a[5] || '';
+                const sectorCode = a[4] || '';
+                items.push([
+                    codeToSymbol(code),
+                    name,
+                    0,
+                    limitUpPct(code, name),
+                    0,
+                    '',
+                    sealTime,
+                    true,
+                    sectorName ? [{ id: sectorCode, name: sectorName, reason: '' }] : [],
+                    0, 0, lianban, 0
+                ]);
+            });
+            return items;
+        }
+
+        // 解析接口返回：板块列表(名称/涨停数/成交额) + 个股items
+        function buildKpttInfo(json) {
+            const zhu = (json && Array.isArray(json.ZhuShuList)) ? json.ZhuShuList : [];
+            const sectors = zhu.map(s => ({
+                code: s[0] || '',
+                name: s[1] || '',
+                uplimit: Number(s[2]) || 0,
+                amount: Number(s[3]) || 0,
+                codes: String(s[4] || '').split(',').filter(Boolean)
+            })).filter(s => s.name);
+
+            const sectorByCode = new Map();
+            sectors.forEach(s => s.codes.forEach(c => sectorByCode.set(c, s.name)));
+
+            const items = convertKpttItems(json && json.StockList, sectorByCode);
+
+            const countMap = new Map();
+            const uniq = new Set();
+            let totalAmount = 0;
+            sectors.forEach(s => {
+                countMap.set(s.name, s.uplimit);
+                totalAmount += s.amount;
+                s.codes.forEach(c => uniq.add(c));
+            });
+
+            return {
+                sectors: sectors.map(s => ({ code: s.code, name: s.name, uplimit: s.uplimit, amount: s.amount })),
+                items,
+                countMap,
+                total: uniq.size || items.length,
+                totalAmount
+            };
+        }
+
+        // 写入每日内存索引
+        function applyKpttInfo(date, info) {
+            if (!info) return;
+            plateDataByDate.set(date, info.countMap);
+            plateApiDataByDate.set(date, info.sectors);
+            totalByDate.set(date, info.total);
+            totalAmountByDate.set(date, info.totalAmount);
+            if (info.items.length > 0) stockItemsByDate.set(date, info.items);
+        }
+
+        // 获取某日涨停题材：服务端本地缓存优先，forceRemote 时强制联网
+        async function fetchKpttForDate(date, forceRemote) {
+            const url = `${KPTT_API}?date=${formatDate(date)}${forceRemote ? '&force=1' : ''}`;
+            try {
+                const r = await fetch(url);
+                const j = await r.json();
+                if (!j || (j.errcode !== undefined && String(j.errcode) !== '0')) {
+                    console.error('涨停题材返回异常:', date, j);
+                    return null;
+                }
+                return buildKpttInfo(j);
+            } catch (e) {
+                console.error(`获取${date}涨停题材失败:`, e);
+                return null;
+            }
+        }
+
+        // 限制并发(避免同时请求过多接口)
+        async function mapLimit(list, limit, fn) {
+            const results = new Array(list.length);
+            let idx = 0;
+            async function worker() {
+                while (idx < list.length) {
+                    const i = idx++;
+                    results[i] = await fn(list[i], i);
+                }
+            }
+            await Promise.all(Array.from({ length: Math.min(limit, list.length) }, worker));
+            return results;
+        }
+
+        // 成交额格式化(元 → 亿)
+        function formatAmountYi(v) {
+            if (!v || v <= 0) return '-';
+            const yi = v / 1e8;
+            if (yi >= 10000) return (yi / 10000).toFixed(2) + '万亿';
+            return yi.toFixed(2) + '亿';
+        }
+
+        // 获取跌停数据(从接口或文件缓存)
+        async function fetchDownLimitData(date, forceRemote) {
+            const isToday = date === getCurrentDateStr();
+            
+            // 首屏不阻塞：历史/当日都先用文件缓存(或空)，最新数据由后台 refreshTodayData 拉取
+            if (!forceRemote) {
+                const cached = await getDownLimitCache(date);
+                if (cached) {
+                    if (!isToday) console.log(`[跌停缓存命中(历史)] ${date}`);
+                    else console.log(`[跌停缓存命中(当日，待后台刷新)] ${date}`);
+                    return cached.data || [];
+                }
+                if (!isToday) console.log(`[跌停] ${date} 不是今日，无接口数据`);
+                return [];
+            }
+
+            // 强制刷新：只有当日才请求接口(接口无日期参数)
+            if (!isToday) return [];
+
+            // 请求接口
+            try {
+                const r = await fetch('/api/limit_down');
+                const j = await r.json();
+                if (j.code === 20000 && j.data && Array.isArray(j.data)) {
+                    // 过滤真正跌停的股票(涨跌幅 <= -9.5%)并排除ST股票
+                    const items = j.data
+                        .filter(item => item.change_percent <= -0.095 && !isSTStock(item.stock_chi_name))
+                        .map(item => {
+                            // 跌停封单金额 = 流通市值 × 卖封单量比例 (单位: 元)
+                            const nonRestrict = item.non_restricted_capital || 0;
+                            const sellRatio = item.sell_lock_volume_ratio || 0;
+                            const fengdan = Math.round(nonRestrict * sellRatio);
+                            return {
+                                symbol: item.symbol || '',
+                                stock_chi_name: item.stock_chi_name || '',
+                                change_percent: item.change_percent || 0,
+                                limit_down_days: item.limit_down_days || 0,
+                                price: item.price || 0,
+                                fengdan: fengdan,
+                                last_limit_down: item.last_limit_down || 0,
+                                reason: (item.surge_reason && item.surge_reason.stock_reason) || '',
+                                plates: (item.surge_reason && item.surge_reason.related_plates)
+                                    ? item.surge_reason.related_plates.map(p => ({ id: p.plate_id, name: p.plate_name, reason: p.plate_reason || '' }))
+                                    : []
+                            };
+                        });
+                    // 写入文件缓存
+                    await setDownLimitCache(date, items);
+                    console.log(`[跌停缓存写入] ${date} 共${items.length}只`);
+                    return items;
+                }
+            } catch (e) { console.error(`获取${date}跌停数据失败:`, e); }
+
+            // 接口失败但有缓存
+            const cachedFallback = await getDownLimitCache(date);
+            if (cachedFallback) {
+                console.log(`[使用过期跌停缓存] ${date}`);
+                return cachedFallback.data || [];
+            }
+            return [];
+        }
+
+        // 读取跌停文件缓存
+        async function getDownLimitCache(date) {
+            try {
+                const r = await fetch(`/api/downlimit_cache?date=${date}`);
+                return await r.json();
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 写入跌停文件缓存
+        async function setDownLimitCache(date, data) {
+            try {
+                await fetch('/api/downlimit_cache', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date, data, timestamp: Date.now() })
+                });
+            } catch (e) {
+                console.error('写入跌停缓存失败:', e);
+            }
+        }
+
+        // 获取板块数据(包含原因解读)
+        async function fetchPlates(timestamp) {
+            const url = timestamp ? `${PLATES_API}?date=${timestamp}` : PLATES_API;
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+                if (result.code === 20000 && result.data) {
+                    if (result.data.items && Array.isArray(result.data.items)) {
+                        return result.data;
+                    } else if (Array.isArray(result.data)) {
+                        return { items: result.data };
+                    }
+                }
+            } catch (error) {
+                console.error('获取板块数据失败:', error);
+            }
+            return null;
+        }
+
+        // 统计每板块的涨停股票数(只统计item[7]===true的涨停股票)
+        function countPlatesByUplimit(items) {
+            const counts = new Map();
+            items.forEach(item => {
+                // item[7]是涨停标记,true表示涨停，排除ST股
+                if (item[7] !== true) return;
+                if (isSTStock(item)) return;
+                const plates = item[8];
+                if (!plates || !Array.isArray(plates)) return;
+                plates.forEach(p => {
+                    if (p && p.name) {
+                        counts.set(p.name, (counts.get(p.name) || 0) + 1);
+                    }
+                });
+            });
+            return counts;
+        }
+
+        // 统计所有涨停股票按连板天数分类的总数(排除ST股)
+        function countLianbanTotals(items) {
+            const totals = { first: 0, second: 0, third: 0, fourth: 0, higher: 0 };
+            items.forEach(item => {
+                if (item[7] !== true) return;
+                if (isSTStock(item)) return;
+                const lianban = item[11] || 0;
+                if (lianban >= 5) {
+                    totals.higher++;
+                } else if (lianban === 4) {
+                    totals.fourth++;
+                } else if (lianban === 3) {
+                    totals.third++;
+                } else if (lianban === 2) {
+                    totals.second++;
+                } else {
+                    totals.first++;
+                }
+            });
+            return totals;
+        }
+
+        // 更新导航栏连板统计信息
+        function updateLianbanStats(items) {
+            const totals = countLianbanTotals(items);
+            document.getElementById('lbFirst').textContent = totals.first;
+            document.getElementById('lbSecond').textContent = totals.second;
+            document.getElementById('lbThird').textContent = totals.third;
+            document.getElementById('lbFourth').textContent = totals.fourth;
+            document.getElementById('lbHigher').textContent = totals.higher;
+        }
+
+        // 根据连板类型筛选股票
+        function filterByLianban(type) {
+            // 切换筛选状态：点击同一个再次取消
+            if (currentLianbanFilter === type) {
+                currentLianbanFilter = null;
+            } else {
+                currentLianbanFilter = type;
+            }
+            
+            // 更新按钮选中状态
+            document.querySelectorAll('.lb-stat').forEach(el => {
+                const elType = el.getAttribute('data-filter');
+                if (elType === currentLianbanFilter) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+            
+            // 更新标签文字
+            const stockTagsLabel = document.querySelector('.stock-tags-label');
+            const typeNames = { first: '首板', second: '二板', third: '三板', fourth: '四板', higher: '更高板' };
+            if (stockTagsLabel) {
+                if (currentLianbanFilter) {
+                    stockTagsLabel.textContent = `涨停个股（${typeNames[currentLianbanFilter]}）：`;
+                } else {
+                    stockTagsLabel.textContent = '涨停个股：';
+                }
+            }
+            
+            // 如果选中了连板筛选，自动切换到"全部"板块
+            if (currentLianbanFilter) {
+                // 清除板块选中高亮
+                document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+                // 切换到"全部"板块
+                currentSelectedPlate = '全部';
+                const stockTagsLabel2 = document.querySelector('.stock-tags-label');
+                if (stockTagsLabel2) {
+                    stockTagsLabel2.textContent = `涨停个股（${typeNames[currentLianbanFilter]}）：`;
+                }
+                if (currentSelectedDate) {
+                    renderStockTags('全部', currentSelectedDate);
+                }
+            } else {
+                // 取消筛选时，恢复当前板块的正常显示
+                if (currentSelectedPlate && currentSelectedDate && currentSelectedPlate !== '__DOWNLIMIT__') {
+                    const stockTagsLabel3 = document.querySelector('.stock-tags-label');
+                    if (stockTagsLabel3) stockTagsLabel3.textContent = '涨停个股：';
+                    renderStockTags(currentSelectedPlate, currentSelectedDate);
+                }
+            }
+        }
+
+        // 根据连板类型筛选指定日期的股票(每日表格中点击连板数字)
+        function filterByLianbanForDate(type, date) {
+            // 设置筛选状态
+            currentLianbanFilter = type;
+            currentSelectedDate = date;
+            currentSelectedPlate = '全部';
+
+            // 清除板块选中高亮
+            document.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
+
+            // 更新导航栏连板按钮选中状态
+            document.querySelectorAll('.lb-stat').forEach(el => {
+                const elType = el.getAttribute('data-filter');
+                if (elType === type) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            // 更新标签文字
+            const typeNames = { first: '首板', second: '二板', third: '三板', fourth: '四板', higher: '更高板' };
+            const stockTagsLabel = document.querySelector('.stock-tags-label');
+            if (stockTagsLabel) {
+                stockTagsLabel.textContent = `涨停个股（${typeNames[type]}）：`;
+            }
+
+            // 渲染对应日期的涨停个股(带连板筛选)
+            renderStockTags('全部', date);
+        }
+
+        // 判断是否为ST股票(名称以ST或*ST开头)
+        function isSTStock(itemOrName) {
+            let name = '';
+            if (typeof itemOrName === 'string') {
+                name = itemOrName;
+            } else if (Array.isArray(itemOrName)) {
+                name = itemOrName[1] || '';
+            } else if (typeof itemOrName === 'object') {
+                name = itemOrName.stock_chi_name || itemOrName.name || '';
+            }
+            return name.startsWith('ST') || name.startsWith('*ST');
+        }
+
+        // ========== 涨停个股模块 ==========
+        // 判断涨停类型: 10cm/20cm/30cm
+        function getUplimitType(changePercent) {
+            if (changePercent >= 0.25) return 'cm30';
+            if (changePercent >= 0.12) return 'cm20';
+            return 'cm10';
+        }
+
+        // 判断跌停类型: 10cm/20cm/30cm
+        function getDownlimitType(changePercent) {
+            if (changePercent <= -0.25) return 'cm30';
+            if (changePercent <= -0.12) return 'cm20';
+            return 'cm10';
+        }
+
+        // 解析连板字符串，提取板数
+        function parseLianban(str) {
+            if (!str || !str.includes('板')) return 0;
+            const matches = str.match(/(\d+)板/);
+            if (matches && matches[1]) {
+                return parseInt(matches[1], 10);
+            }
+            return 0;
+        }
+
+        // 格式化封单金额(单位: 元)
+        function formatFengdan(amount) {
+            if (!amount || amount <= 0) return '';
+            let text = '';
+            if (amount >= 100000000) {
+                text = (amount / 100000000).toFixed(1) + '亿';
+                return `<span style="color:#bc8cff;font-weight:bold;">${text}</span>`;
+            } else if (amount >= 10000) {
+                text = (amount / 10000).toFixed(1) + '万';
+            } else {
+                text = amount.toFixed(0) + '元';
+            }
+            return text;
+        }
+
+        // 将 Unix 秒级时间戳格式化为 HH:MM:SS（按本地时区，即北京时间）
+        function formatLimitUpTime(ts) {
+            if (!ts) return '';
+            const d = new Date(ts * 1000);
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        // 构建个股悬浮提示HTML：按APP字段顺序 板块名 → 板块原因(红色) → 个股原因，末尾附封板/跌停时间
+        // 兼容涨停对象(code/name/lastLimitUp)与跌停对象(symbol/stock_chi_name/last_limit_down)
+        function buildStockTooltipHtml(s) {
+            const name = s.name || s.stock_chi_name || '';
+            const parts = [];
+            parts.push(`<div class="tt-line">${escapeHtml(`${s.code || s.symbol || ''} ${name}`)}</div>`);
+            if (s.plates && s.plates.length) {
+                s.plates.forEach(p => {
+                    parts.push(p.reason
+                        ? `<div class="tt-line tt-plate">${escapeHtml(p.name)}：<span class="tt-plate-reason">${escapeHtml(p.reason)}</span></div>`
+                        : `<div class="tt-line tt-plate">${escapeHtml(p.name)}</div>`);
+                });
+            }
+            if (s.reason) parts.push(`<div class="tt-line tt-reason">${escapeHtml(name)}：${escapeHtml(s.reason)}</div>`);
+            const sealTs = s.lastLimitUp || s.last_limit_down || 0;
+            if (sealTs) {
+                const sealLabel = s.last_limit_down ? '最后跌停' : '最后封板';
+                parts.push(`<div class="tt-line tt-time">${sealLabel}: ${formatLimitUpTime(sealTs)}</div>`);
+            }
+            return parts.join('');
+        }
+
+        // 个股原因浮层(原生title不支持字体颜色，改用自定义div)
+        const stockTipMap = new Map(); // tipkey → tooltip HTML
+        let stockTipEl = null;
+        function ensureStockTipEl() {
+            if (!stockTipEl) {
+                stockTipEl = document.createElement('div');
+                stockTipEl.id = 'stockTooltip';
+                document.body.appendChild(stockTipEl);
+            }
+            return stockTipEl;
+        }
+        function moveStockTip(e) {
+            const el = ensureStockTipEl();
+            const pad = 12;
+            const rect = el.getBoundingClientRect();
+            let x = e.clientX + pad, y = e.clientY + pad;
+            if (x + rect.width > window.innerWidth - 8) x = e.clientX - rect.width - pad;
+            if (y + rect.height > window.innerHeight - 8) y = e.clientY - rect.height - pad;
+            el.style.left = Math.max(4, x) + 'px';
+            el.style.top = Math.max(4, y) + 'px';
+        }
+        document.addEventListener('mouseover', e => {
+            const tag = e.target.closest ? e.target.closest('.stock-tag') : null;
+            if (!tag) return;
+            const html = stockTipMap.get(tag.dataset.tipkey);
+            if (!html) return;
+            const el = ensureStockTipEl();
+            el.innerHTML = html;
+            el.style.display = 'block';
+            moveStockTip(e);
+        });
+        document.addEventListener('mousemove', e => {
+            if (!stockTipEl || stockTipEl.style.display !== 'block') return;
+            const tag = e.target.closest ? e.target.closest('.stock-tag') : null;
+            if (tag && stockTipMap.has(tag.dataset.tipkey)) {
+                moveStockTip(e);
+            } else {
+                stockTipEl.style.display = 'none';
+            }
+        });
+
+        // 每日板块原因清单：列于涨停个股标签末尾(同一板块原因去重，附涉及股票，个股名可点击联动通达信)
+        function buildPlateReasonList(stocks) {
+            const seen = new Map();
+            (stocks || []).forEach(s => {
+                (s.plates || []).forEach(p => {
+                    if (!p || !p.reason) return;
+                    const key = `${p.name}|${p.reason}`;
+                    if (!seen.has(key)) seen.set(key, { plate: p.name, reason: p.reason, stocks: [] });
+                    seen.get(key).stocks.push({ name: s.name || '', code: s.code || '', lianban: s.lianban || 0 });
+                });
+            });
+            if (seen.size === 0) return '';
+            const lines = [...seen.values()].map(v =>
+                `<div class="prl-line"><span class="prl-plate">${escapeHtml(v.plate)}</span>：<span class="prl-reason">${escapeHtml(v.reason)}</span><span class="prl-stocks">（${v.stocks.map(t => {
+                    // 2板及以上标注连板数(按板数着色：2板蓝/3板金/4板紫/5板+红)，首板不标
+                    const lbColor = t.lianban >= 5 ? '#ff3333' : t.lianban === 4 ? '#bc8cff' : t.lianban === 3 ? '#FFD700' : '#87CEEB';
+                    const label = t.lianban >= 2
+                        ? `${escapeHtml(t.name)}(<span style="color:${lbColor};font-weight:bold;">${t.lianban}板</span>)`
+                        : escapeHtml(t.name);
+                    return `<span class="prl-stock" onclick="openTdxStock('${escapeHtml(t.code)}')">${label}</span>`;
+                }).join('、')}）</span></div>`
+            ).join('');
+            return `<div class="plate-reason-list">${lines}</div>`;
+        }
+
+        // 从items构建 plate名称→涨停个股 映射
+        function buildPlateStocksMap(items) {
+            const map = new Map();
+            items.forEach(item => {
+                if (item[7] !== true) return; // 只统计涨停
+                const code = item[0] || '';
+                const name = item[1] || '';
+                const change = item[3] || 0;
+                const plates = item[8] || [];
+                const lianban = item[11] || 0;
+                const fengdan = item[4] || 0;
+                const lastLimitUp = item[6] || 0;
+                const stockInfo = { code, name, change, lianban, fengdan, lastLimitUp, reason: item[5] || '', plates: plates };
+                plates.forEach(p => {
+                    if (p && p.name) {
+                        if (!map.has(p.name)) map.set(p.name, []);
+                        map.get(p.name).push(stockInfo);
+                    }
+                });
+            });
+            return map;
+        }
+
+        // 渲染涨停个股标签
+        async function renderStockTags(plateName, date) {
+            const container = document.getElementById('stockTagsContainer');
+            const tagsEl = document.getElementById('stockTags');
+            if (!container || !tagsEl) return;
+
+            if (!date) {
+                container.style.display = 'none';
+                return;
+            }
+
+            // 从内存中获取该日期的items
+            let items = stockItemsByDate.get(date);
+            if (items && items.length > 0) {
+                // 内存有数据，直接渲染
+                renderStockTagsFromItems(plateName, items, container, tagsEl, date);
+            } else {
+                // 内存无数据，尝试从文件缓存读取
+                tagsEl.innerHTML = '<span style="color:#555;">加载中...</span>';
+                container.style.display = '';
+                const cacheData = await getPlateStocksCache(date);
+                if (cacheData && cacheData.plates) {
+                    renderStockTagsFromCache(plateName, cacheData.plates, container, tagsEl, date);
+                } else {
+                    tagsEl.innerHTML = '<span style="color:#555;">无数据</span>';
+                    container.style.display = '';
+                }
+            }
+        }
+
+        // 渲染跌停个股
+        async function renderDownlimitStockTags(date) {
+            const container = document.getElementById('stockTagsContainer');
+            const tagsEl = document.getElementById('stockTags');
+            if (!container || !tagsEl) return;
+
+            const dtData = downLimitDataByDate.get(date);
+            if (dtData && dtData.length > 0) {
+                renderDownlimitStockTagsFromData(dtData, container, tagsEl);
+            } else {
+                tagsEl.innerHTML = '<span style="color:#555;">无数据</span>';
+                container.style.display = '';
+            }
+        }
+
+        // 从跌停数据渲染个股标签
+        function renderDownlimitStockTagsFromData(data, container, tagsEl) {
+            // 根据排序模式排序
+            const sorted = [...data].sort((a, b) => {
+                if (currentSortMode === 'lianban') {
+                    const lianbanA = a.limit_down_days || 0;
+                    const lianbanB = b.limit_down_days || 0;
+                    return lianbanB - lianbanA;
+                } else if (currentSortMode === 'time') {
+                    const timeA = a.last_limit_down || 0;
+                    const timeB = b.last_limit_down || 0;
+                    return timeA - timeB;
+                } else if (currentSortMode === 'fengdan') {
+                    const fdA = a.fengdan || 0;
+                    const fdB = b.fengdan || 0;
+                    return fdB - fdA;
+                }
+                return 0;
+            });
+
+            tagsEl.innerHTML = sorted.map(item => {
+                const name = item.stock_chi_name || '';
+                const code = item.symbol || '';
+                const change = item.change_percent || 0;
+                const cm = getDownlimitType(change);
+                const pct = (change * 100).toFixed(2);
+                const sign = change >= 0 ? '+' : '';
+                const lianban = item.limit_down_days || 0;
+                let lianbanStr = '';
+                if (lianban >= 2) {
+                    if (lianban >= 5) {
+                        lianbanStr = `<span style="color:#ff3333;font-weight:bold;">${lianban}板</span>`;
+                    } else if (lianban === 4) {
+                        lianbanStr = `<span style="color:#bc8cff;font-weight:bold;">${lianban}板</span>`;
+                    } else if (lianban === 3) {
+                        lianbanStr = `<span style="color:#FFD700;font-weight:bold;">${lianban}板</span>`;
+                    } else if (lianban === 2) {
+                        lianbanStr = `<span style="color:#87CEEB;font-weight:bold;">${lianban}板</span>`;
+                    }
+                }
+                const fd = formatFengdan(item.fengdan);
+                let extra = '';
+                if (lianbanStr && fd) {
+                    extra = '(' + lianbanStr + '+' + fd + ')';
+                } else if (lianbanStr) {
+                    extra = '(' + lianbanStr + ')';
+                } else if (fd) {
+                    extra = '(' + fd + ')';
+                }
+                const timeStr = item.last_limit_down ? formatLimitUpTime(item.last_limit_down) : '';
+                const timeCls = timeStr ? ' with-time' : '';
+                const timeHtml = timeStr ? `<span class="tag-time">${timeStr}</span>` : '';
+                stockTipMap.set(code, buildStockTooltipHtml(item));
+                return `<span class="stock-tag ${cm}-down${timeCls}" data-tipkey="${escapeHtml(code)}" onclick="openTdxStock('${code}')">${escapeHtml(name)}${sign}${pct}%${extra}${timeHtml}</span>`;
+            }).join('');
+            container.style.display = '';
+        }
+
+        // 从内存items渲染涨停个股
+        function renderStockTagsFromItems(plateName, items, container, tagsEl, date) {
+            let stocks;
+            if (plateName === '全部') {
+                stocks = items.filter(item => item[7] === true).map(item => ({
+                    code: item[0], name: item[1], change: item[3] || 0,
+                    lianban: item[11] || 0,
+                    fengdan: item[4] || 0,
+                    lastLimitUp: item[6] || 0,
+                    reason: item[5] || '',
+                    plates: item[8] || []
+                }));
+            } else {
+                const plateMap = buildPlateStocksMap(items);
+                stocks = plateMap.get(plateName) || [];
+            }
+            
+            // 根据连板筛选条件过滤
+            if (currentLianbanFilter) {
+                stocks = stocks.filter(s => {
+                    const lb = s.lianban || 0;
+                    switch (currentLianbanFilter) {
+                        case 'first': return lb <= 1;
+                        case 'second': return lb === 2;
+                        case 'third': return lb === 3;
+                        case 'fourth': return lb === 4;
+                        case 'higher': return lb >= 5;
+                        default: return true;
+                    }
+                });
+            }
+            
+            if (stocks.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            // 根据排序模式排序
+            stocks.sort((a, b) => {
+                if (currentSortMode === 'lianban') {
+                    return (b.lianban || 0) - (a.lianban || 0);
+                } else if (currentSortMode === 'time') {
+                    return (a.lastLimitUp || 0) - (b.lastLimitUp || 0);
+                } else if (currentSortMode === 'fengdan') {
+                    return (b.fengdan || 0) - (a.fengdan || 0);
+                }
+                return 0;
+            });
+            const tagHtml = stocks.map(s => {
+                const cm = getUplimitType(s.change);
+                const pct = (s.change * 100).toFixed(2);
+                const sign = s.change >= 0 ? '+' : '';
+                let lianbanStr = '';
+                if (s.lianban >= 2) {
+                    if (s.lianban >= 5) {
+                        lianbanStr = `<span style="color:#ff3333;font-weight:bold;">${s.lianban}板</span>`;
+                    } else if (s.lianban === 4) {
+                        lianbanStr = `<span style="color:#bc8cff;font-weight:bold;">${s.lianban}板</span>`;
+                    } else if (s.lianban === 3) {
+                        lianbanStr = `<span style="color:#FFD700;font-weight:bold;">${s.lianban}板</span>`;
+                    } else if (s.lianban === 2) {
+                        lianbanStr = `<span style="color:#87CEEB;font-weight:bold;">${s.lianban}板</span>`;
+                    }
+                }
+                const fd = formatFengdan(s.fengdan);
+                let extra = '';
+                if (lianbanStr && fd) {
+                    extra = '(' + lianbanStr + '+' + fd + ')';
+                } else if (lianbanStr) {
+                    extra = '(' + lianbanStr + ')';
+                } else if (fd) {
+                    extra = '(' + fd + ')';
+                }
+                const timeStr = s.lastLimitUp ? formatLimitUpTime(s.lastLimitUp) : '';
+                const timeCls = timeStr ? ' with-time' : '';
+                const timeHtml = timeStr ? `<span class="tag-time">${timeStr}</span>` : '';
+                // 所属板块(最新交易日取实时接口 s[12]，否则回退 kptt 板块)，显示在时间下方
+                const fb = (s.plates || []).map(p => p && p.name).filter(Boolean);
+                const plateNames = getStockPlateNames(date, baseCodeOf(s.code), fb);
+                const platesStr = plateNames.join('+');
+                const platesHtml = platesStr ? `<span class="tag-plates">${escapeHtml(platesStr)}</span>` : '';
+                const platesCls = platesHtml ? ' with-plates' : '';
+                const _fd = getFupanForDate(date);
+                const _fReason = _fd && _fd.reasons ? (_fd.reasons[baseCodeOf(s.code)] || '') : '';
+                const tipStock = Object.assign({}, s, {
+                    reason: _fReason || s.reason || '',
+                    plates: plateNames.map(n => ({ name: n, reason: '' }))
+                });
+                stockTipMap.set(s.code, buildStockTooltipHtml(tipStock));
+                return `<span class="stock-tag ${cm}${timeCls}${platesCls}" data-tipkey="${escapeHtml(s.code)}" onclick="openTdxStock('${s.code}')">${escapeHtml(s.name)}${sign}${pct}%${extra}${timeHtml}${platesHtml}</span>`;
+            }).join('');
+            tagsEl.innerHTML = tagHtml + buildPlateReasonList(stocks);
+            container.style.display = '';
+        }
+
+        // 从文件缓存渲染涨停个股
+        function renderStockTagsFromCache(plateName, platesObj, container, tagsEl, date) {
+            let stocks;
+            if (plateName === '全部') {
+                stocks = platesObj['__ALL__'] || [];
+            } else {
+                stocks = platesObj[plateName] || [];
+            }
+            
+            // 根据连板筛选条件过滤
+            if (currentLianbanFilter) {
+                stocks = stocks.filter(s => {
+                    const lb = s.lianban || 0;
+                    switch (currentLianbanFilter) {
+                        case 'first': return lb <= 1;
+                        case 'second': return lb === 2;
+                        case 'third': return lb === 3;
+                        case 'fourth': return lb === 4;
+                        case 'higher': return lb >= 5;
+                        default: return true;
+                    }
+                });
+            }
+            
+            if (stocks.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            // 根据排序模式排序
+            stocks.sort((a, b) => {
+                if (currentSortMode === 'lianban') {
+                    return (b.lianban || 0) - (a.lianban || 0);
+                } else if (currentSortMode === 'time') {
+                    return (a.lastLimitUp || 0) - (b.lastLimitUp || 0);
+                } else if (currentSortMode === 'fengdan') {
+                    return (b.fengdan || 0) - (a.fengdan || 0);
+                }
+                return 0;
+            });
+            const tagHtml = stocks.map(s => {
+                const cm = getUplimitType(s.change);
+                const pct = (s.change * 100).toFixed(2);
+                const sign = s.change >= 0 ? '+' : '';
+                let lianbanStr = '';
+                if (s.lianban >= 2) {
+                    if (s.lianban >= 5) {
+                        lianbanStr = `<span style="color:#ff3333;font-weight:bold;">${s.lianban}板</span>`;
+                    } else if (s.lianban === 4) {
+                        lianbanStr = `<span style="color:#bc8cff;font-weight:bold;">${s.lianban}板</span>`;
+                    } else if (s.lianban === 3) {
+                        lianbanStr = `<span style="color:#FFD700;font-weight:bold;">${s.lianban}板</span>`;
+                    } else if (s.lianban === 2) {
+                        lianbanStr = `<span style="color:#87CEEB;font-weight:bold;">${s.lianban}板</span>`;
+                    }
+                }
+                const fd = formatFengdan(s.fengdan);
+                let extra = '';
+                if (lianbanStr && fd) {
+                    extra = '(' + lianbanStr + '+' + fd + ')';
+                } else if (lianbanStr) {
+                    extra = '(' + lianbanStr + ')';
+                } else if (fd) {
+                    extra = '(' + fd + ')';
+                }
+                const timeStr = s.lastLimitUp ? formatLimitUpTime(s.lastLimitUp) : '';
+                const timeCls = timeStr ? ' with-time' : '';
+                const timeHtml = timeStr ? `<span class="tag-time">${timeStr}</span>` : '';
+                // 所属板块(最新交易日取实时接口 s[12]，否则回退 kptt 板块)，显示在时间下方
+                const fb = (s.plates || []).map(p => p && p.name).filter(Boolean);
+                const plateNames = getStockPlateNames(date, baseCodeOf(s.code), fb);
+                const platesStr = plateNames.join('+');
+                const platesHtml = platesStr ? `<span class="tag-plates">${escapeHtml(platesStr)}</span>` : '';
+                const platesCls = platesHtml ? ' with-plates' : '';
+                const _fd = getFupanForDate(date);
+                const _fReason = _fd && _fd.reasons ? (_fd.reasons[baseCodeOf(s.code)] || '') : '';
+                const tipStock = Object.assign({}, s, {
+                    reason: _fReason || s.reason || '',
+                    plates: plateNames.map(n => ({ name: n, reason: '' }))
+                });
+                stockTipMap.set(s.code, buildStockTooltipHtml(tipStock));
+                return `<span class="stock-tag ${cm}${timeCls}${platesCls}" data-tipkey="${escapeHtml(s.code)}" onclick="openTdxStock('${s.code || ''}')">${escapeHtml(s.name)}${sign}${pct}%${extra}${timeHtml}${platesHtml}</span>`;
+            }).join('');
+            tagsEl.innerHTML = tagHtml + buildPlateReasonList(stocks);
+            container.style.display = '';
+        }
+
+        // 通达信联动: 点击个股标签切换到通达信
+        async function openTdxStock(fullCode) {
+            if (!fullCode) return;
+            // fullCode格式如 "301251.SZ" 或 "600000.SS"
+            // 提取纯数字代码和市场代码
+            const parts = fullCode.split('.');
+            const code = parts[0]; // 纯数字代码
+            const suffix = parts[1] || '';
+            // 通达信市场: SZ/深圳=0, SS/上海=1
+            const market = (suffix === 'SZ') ? '0' : '1';
+            try {
+                const r = await fetch(`/open?code=${code}&market=${market}`);
+                const result = await r.json();
+                if (!result.ok) {
+                    console.warn('通达信联动失败:', result.msg);
+                }
+            } catch (e) {
+                console.error('通达信联动请求失败:', e);
+            }
+        }
+
+        // 涨停个股文件缓存 - 写入
+        async function setPlateStocksCache(date, items, platesDesc) {
+            try {
+                const plateMap = buildPlateStocksMap(items);
+                const platesObj = {};
+                plateMap.forEach((stocks, name) => {
+                    platesObj[name] = stocks;
+                });
+                // 也存"全部"
+                const allStocks = items.filter(item => item[7] === true).map(item => ({
+                    code: item[0], name: item[1], change: item[3] || 0,
+                    lianban: item[11] || 0,
+                    fengdan: item[4] || 0,
+                    lastLimitUp: item[6] || 0,
+                    reason: item[5] || '',
+                    plates: item[8] || []
+                }));
+                platesObj['__ALL__'] = allStocks;
+                // 存板块描述(name→description)
+                const descObj = {};
+                if (platesDesc && platesDesc.length > 0) {
+                    platesDesc.forEach(p => {
+                        if (p.name && p.description) {
+                            descObj[p.name] = p.description;
+                        }
+                    });
+                }
+                // 如果没有传入platesDesc，从items中提取板块描述
+                if (Object.keys(descObj).length === 0 && items && items.length > 0) {
+                    items.forEach(item => {
+                        const plates = item[8];
+                        if (plates && Array.isArray(plates)) {
+                            plates.forEach(p => {
+                                if (p && p.name && p.description && !descObj[p.name]) {
+                                    descObj[p.name] = p.description;
+                                }
+                            });
+                        }
+                    });
+                }
+                // 先读取现有缓存的 descriptions，保留已有描述
+                try {
+                    const existingCache = await getPlateStocksCache(date);
+                    if (existingCache && existingCache.descriptions) {
+                        // 合并：保留原有的，新的覆盖旧的
+                        Object.assign(existingCache.descriptions, descObj);
+                        Object.assign(descObj, existingCache.descriptions);
+                    }
+                } catch (e) { /* 忽略读取错误 */ }
+                const payload = { date, timestamp: Date.now(), items: Array.isArray(items) ? items : [], plates: platesObj, descriptions: descObj };
+                await fetch('/api/plate_stocks_cache', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+            } catch (e) {
+                console.error('缓存涨停个股失败:', e);
+            }
+        }
+
+        // 涨停个股文件缓存 - 读取
+        async function getPlateStocksCache(date) {
+            try {
+                const r = await fetch(`/api/plate_stocks_cache?date=${date}`);
+                if (!r.ok) return null;
+                const data = await r.json();
+                return data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 统计涨停股票总数(排除ST股票)
+        function countUplimitTotal(items) {
+            return items.filter(item => item[7] === true && !isSTStock(item)).length;
+        }
+
+        // 获取跌停数量
+        function countDownlimitTotal(items, date) {
+            const dtData = downLimitDataByDate.get(date);
+            if (dtData) {
+                return dtData.length;
+            }
+            // 兼容旧逻辑
+            return items.filter(item => item[3] <= -0.095 && !isSTStock(item)).length;
+        }
+
+        // ========== 自动刷新 ==========
+        function startAutoRefresh() {
+            stopAutoRefresh();
+            console.log('[自动刷新] 已启动，间隔', CACHE_EXPIRE_TODAY / 1000, '秒');
+            refreshTimer = setInterval(() => {
+                const today = getCurrentDateStr();
+                if (tradingDays.includes(today)) {
+                    console.log('[自动刷新] 触发刷新，当前时间:', new Date().toLocaleString('zh-CN'));
+                    refreshTodayData();
+                } else {
+                    console.log('[自动刷新] 今天不是交易日，跳过');
+                }
+            }, CACHE_EXPIRE_TODAY);
+        }
+
+        function stopAutoRefresh() {
+            if (refreshTimer) {
+                clearInterval(refreshTimer);
+                refreshTimer = null;
+            }
+        }
+
+        async function refreshTodayData() {
+            const today = getCurrentDateStr();
+            console.log('[刷新当日] 开始刷新, 日期:', today);
+            const info = await fetchKpttForDate(today, true);
+            if (!info || !info.sectors || info.sectors.length === 0) {
+                console.log('[刷新当日] 未获取到数据');
+                return;
+            }
+
+            const bodyEl = document.getElementById(`day-${today}`);
+            if (!bodyEl) {
+                console.error('[刷新当日] 找不到元素 day-' + today);
+                return;
+            }
+
+            // 更新内存数据源并重绘当日板块表
+            applyKpttInfo(today, info);
+            bodyEl.innerHTML = renderDayTable(today, info.sectors, info.total, info.totalAmount);
+
+            // 刷新跌停数据
+            const downLimitData = await fetchDownLimitData(today, true);
+            if (downLimitData && downLimitData.length > 0) {
+                downLimitDataByDate.set(today, downLimitData);
+            }
+
+            // 更新导航栏连板统计信息
+            updateLianbanStats(info.items);
+            // 涨停数变化后同步刷新精选板块
+            refreshKplSectorsPanel();
+            prefetchTodayBoomReasons();
+            renderPlateReasonList(currentSelectedDate || latestTradingDay());
+
+            // 刷新当日额外数据(量能+连板统计)
+            fetchAndRenderDailyExtra(today, info.items);
+
+            // 刷新当日指数数据
+            const indicesData = await fetchIndicesForDate(today);
+            const indicesEl = bodyEl.parentElement.querySelector('.indices-bar');
+            if (indicesEl) indicesEl.outerHTML = renderIndicesBar(indicesData);
+
+            document.getElementById('updateTime').textContent =
+                `最后更新: ${new Date().toLocaleString('zh-CN')} | 共 ${tradingDays.slice(-DEFAULT_DAYS).length} 个交易日`;
+
+            // 如果当前有选中的板块，重新渲染个股与图表
+            if (currentSelectedPlate) {
+                if (currentSelectedDate === today && currentSelectedPlate !== '__DOWNLIMIT__') {
+                    renderStockTags(currentSelectedPlate, today);
+                }
+                renderChart(currentSelectedPlate);
+            }
+        }
+        function diffHtml(diff) {
+            if (diff === null || diff === undefined) return '/';
+            if (diff > 0) return `<span class="up">+${diff}</span>`;
+            if (diff < 0) return `<span class="down">${diff}</span>`;
+            return `<span class="zero">0</span>`;
+        }
+
+        // 取指定日期的上一个交易日(tradingDays 最旧→最新排列)
+        function prevTradingDay(date) {
+            if (!date || !tradingDays || tradingDays.length === 0) return '';
+            const idx = tradingDays.indexOf(date);
+            return idx > 0 ? tradingDays[idx - 1] : '';
+        }
+
+        // 每日板块表：板块 / 涨停 / 成交额
+        function renderDayTable(date, sectors, total, totalAmount) {
+            const list = (sectors || []).slice().sort(currentPlateSort === 'amount'
+                ? (a, b) => (b.amount || 0) - (a.amount || 0) || (b.uplimit || 0) - (a.uplimit || 0)
+                : (a, b) => (b.uplimit || 0) - (a.uplimit || 0) || (b.amount || 0) - (a.amount || 0)
+            );
+
+            // 环比：上一交易日同板块成交额 / 板块集合(判定成交额上涨与新增板块)
+            const prevDate = prevTradingDay(date);
+            const prevAmountMap = new Map();
+            const prevNameSet = new Set();
+            if (prevDate) {
+                (plateApiDataByDate.get(prevDate) || []).forEach(s => {
+                    prevAmountMap.set(s.name, s.amount || 0);
+                    prevNameSet.add(s.name);
+                });
+            }
+
+            let html = '<table>';
+            html += '<thead><tr>';
+            html += '<th class="idx-cell">#</th>';
+            html += '<th class="plate-cell">板块</th>';
+            html += '<th class="count-cell">涨停</th>';
+            html += '<th class="amount-cell">成交额</th>';
+            html += '</tr></thead><tbody>';
+
+            // 涨停合计行
+            html += `<tr class="total-row" data-plate-name="全部" data-date="${date}">`;
+            html += `<td></td>`;
+            html += `<td class="plate-name">涨停数量</td>`;
+            html += `<td class="count-cell">${total || 0}</td>`;
+            html += `<td class="amount-cell">${formatAmountYi(totalAmount)}</td>`;
+            html += `</tr>`;
+
+            // 跌停数量行
+            const dtTotal = countDownlimitTotal([], date);
+            html += `<tr class="total-row" data-plate-name="__DOWNLIMIT__" data-date="${date}">`;
+            html += `<td></td>`;
+            html += `<td class="plate-name" style="color:#00cc00;">跌停数量</td>`;
+            html += `<td class="count-cell" style="color:#00cc00;">${dtTotal}</td>`;
+            html += `<td class="amount-cell">/</td>`;
+            html += `</tr>`;
+
+            list.forEach((p, i) => {
+                const isNew = !!prevDate && !prevNameSet.has(p.name);
+                const prevAmt = prevDate ? prevAmountMap.get(p.name) : undefined;
+                const amountUp = prevAmt !== undefined && (p.amount || 0) > prevAmt;
+                const newsTag = isNew ? '<span class="plate-news">news</span>' : '';
+                const amountCls = amountUp ? 'amount-cell up' : 'amount-cell';
+                html += `<tr data-plate-name="${escapeHtml(p.name)}" data-date="${date}">`;
+                html += `<td class="idx-cell">${i + 1}</td>`;
+                html += `<td class="plate-name">${escapeHtml(p.name)}${newsTag}</td>`;
+                html += `<td class="count-cell">${p.uplimit || 0}</td>`;
+                html += `<td class="${amountCls}">${formatAmountYi(p.amount)}</td>`;
+                html += `</tr>`;
+            });
+
+            html += '</tbody></table>';
+            return html;
+        }
+
+        // ========== 加载入口 ==========
+        async function loadData() {
+            const container = document.getElementById('daysContainer');
+            const btn = document.getElementById('refreshBtn');
+            if (btn) { btn.textContent = '加载中…'; btn.disabled = true; }
+
+            await loadBoomReasonCache();
+
+            // 清理过期缓存
+            clearExpiredCache();
+
+            tradingDays = await fetchTradingDays();
+            if (!tradingDays || tradingDays.length === 0) {
+                container.innerHTML = '<div class="error">获取交易日失败</div>';
+                if (btn) { btn.textContent = '刷新'; btn.disabled = false; }
+                return;
+            }
+
+            // 取最近22个交易日,按日期降序(最新在最左)
+            const recentDays = tradingDays.slice(-DEFAULT_DAYS).reverse();
+            document.getElementById('daysCount').textContent = recentDays.length;
+            container.innerHTML = '';
+
+            // 创建大盘异动区域(固定在最左侧)
+            const movementSection = document.createElement('div');
+            movementSection.className = 'market-movement';
+            movementSection.innerHTML = `
+                <div id="marketCap" class="mood-bar">加载中...</div>
+                <div id="marketMood" class="mood-bar">加载中...</div>
+                <div id="marketMovement"><div class="loading" style="padding:8px;">加载中...</div></div>
+            `;
+            container.appendChild(movementSection);
+
+            // 先创建所有日期区块(占位)
+            recentDays.forEach(date => {
+                const section = document.createElement('div');
+                section.className = 'day-section';
+                section.innerHTML = `
+                    <div class="day-title">${formatDate(date)}</div>
+                    <div class="indices-bar" id="indices-${date}" style="color:#555;font-size:10px;padding:4px;">加载中...</div>
+                    <div class="day-extra" id="extra-${date}" style="color:#555;font-size:10px;padding:2px 4px;">加载中...</div>
+                    <div class="day-body" id="day-${date}"><div class="loading">加载中...</div></div>
+                `;
+                container.appendChild(section);
+            });
+
+            // === 首屏关键路径：只等本地文件读取(历史)，今日慢接口全部后台异步 ===
+            // 指数：历史读文件(快)，今日非阻塞(立即返回缓存/空，后台刷新)
+            const indicesResults = await Promise.all(
+                recentDays.map(async date => ({ date, data: await fetchIndicesForDate(date) }))
+            );
+
+            // 填充指数数据到对应日期栏
+            indicesResults.forEach(({ date, data }) => {
+                const el = document.getElementById(`indices-${date}`);
+                if (el) el.outerHTML = renderIndicesBar(data);
+            });
+
+            // 板块数据：服务端本地缓存优先，缺失才联网拉取(限并发)
+            const dataResults = await mapLimit(recentDays, 4, async date => ({
+                date,
+                info: await fetchKpttForDate(date)
+            }));
+
+            // 跌停数据：历史读文件(快)，今日非阻塞(最新值由 refreshTodayData 后台补)
+            const downLimitResults = await Promise.all(
+                recentDays.map(async date => ({ date, data: await fetchDownLimitData(date) }))
+            );
+
+            // 存储每个日期的统计数据
+            plateDataByDate.clear();
+            plateApiDataByDate.clear();
+            plateDescByDate.clear();
+            stockItemsByDate.clear();
+            downLimitDataByDate.clear();
+            totalAmountByDate.clear();
+            dataResults.forEach(r => {
+                applyKpttInfo(r.date, r.info);
+            });
+            downLimitResults.forEach(r => {
+                if (r.data && r.data.length > 0) {
+                    downLimitDataByDate.set(r.date, r.data);
+                }
+            });
+
+            // === 以下均为非阻塞后台填充：大盘异动 / 主题新闻 / 情绪 / 量能 ===
+            refreshKplSectorsPanel();
+            fetchThemeNews().then(data => {
+                const el = document.getElementById('themeNewsTags');
+                if (el) el.innerHTML = renderThemeNews(data);
+            }).catch(() => {});
+            startMarketMovementRefresh();
+            fetchAndRenderMood();
+            fetchAndRenderCap();
+
+            // 按日期顺序(最新→最旧)填充
+            for (let i = 0; i < dataResults.length; i++) {
+                const { date, info } = dataResults[i];
+                const bodyEl = document.getElementById(`day-${date}`);
+                if (!bodyEl) continue;
+
+                if (!info || !info.sectors || info.sectors.length === 0) {
+                    if (date === getCurrentDateStr()) {
+                        bodyEl.innerHTML = '<div class="loading">加载中…</div>';
+                    } else {
+                        bodyEl.innerHTML = '<div class="error">暂无数据</div>';
+                    }
+                    continue;
+                }
+
+                bodyEl.innerHTML = renderDayTable(date, info.sectors, info.total, info.totalAmount);
+                // 异步渲染每日额外数据(量能+连板统计)
+                fetchAndRenderDailyExtra(date, info.items);
+            }
+
+            // 更新导航栏连板统计信息(显示最新交易日数据)
+            if (dataResults.length > 0 && dataResults[0].info) {
+                updateLianbanStats(dataResults[0].info.items);
+            }
+            // 每日数据就绪后重绘精选板块(补上涨停家数)
+            refreshKplSectorsPanel();
+            // 预取当日各板块爆发原因并缓存到本地
+            prefetchTodayBoomReasons();
+            // 初始渲染下方板块涨停原因一览(未选板块时展示最新交易日)
+            renderPlateReasonList(currentSelectedDate || latestTradingDay());
+
+            document.getElementById('updateTime').textContent =
+                `最后更新: ${new Date().toLocaleString('zh-CN')} | 共 ${recentDays.length} 个交易日`;
+
+            // 启动当日数据自动刷新(2分钟一次)
+            startAutoRefresh();
+
+            // 当日数据后台刷新(不阻塞首屏)
+            if (recentDays.includes(getCurrentDateStr())) {
+                refreshTodayData();
+            }
+
+            // 初始化图表
+            initChart();
+
+            if (btn) { btn.textContent = '刷新'; btn.disabled = false; }
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            loadCustomPlates();
+            renderCustomPlates();
+            
+            // 恢复排序按钮状态
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+            const sortBtnId = currentSortMode === 'lianban' ? 'sortLianban' : currentSortMode === 'time' ? 'sortTime' : 'sortFengdan';
+            const sortBtn = document.getElementById(sortBtnId);
+            if (sortBtn) sortBtn.classList.add('active');
+            syncPlateSortBtn(); // 恢复板块表排序按钮状态
+
+            // 单击选中板块行 - 所有日期中同名板块背景加深
+            document.addEventListener('click', async (e) => {
+                hideContextMenu();
+                const tr = e.target.closest('tr[data-plate-name]');
+                if (!tr) return;
+
+                const plateName = tr.getAttribute('data-plate-name');
+                const date = tr.getAttribute('data-date') || '';
+                selectPlate(plateName, date);
+            });
+
+            // 右键菜单事件
+            document.addEventListener('contextmenu', (e) => {
+                const tr = e.target.closest('tr[data-plate-name]');
+                if (tr) {
+                    const plateName = tr.getAttribute('data-plate-name');
+                    if (plateName && plateName !== '全部') {
+                        showContextMenu(e, plateName);
+                    }
+                }
+            });
+
+            document.addEventListener('click', hideContextMenu);
+
+            document.getElementById('menuAdd').addEventListener('click', handleMenuAdd);
+            document.getElementById('menuRemove').addEventListener('click', handleMenuRemove);
+
+            // 页面卸载时停止刷新
+            window.addEventListener('beforeunload', () => {
+                stopMarketMovementRefresh();
+            });
+        });
+    </script>
+</body>
+</html>
