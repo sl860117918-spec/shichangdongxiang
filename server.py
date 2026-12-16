@@ -18,7 +18,7 @@ CACHE_DIR = os.path.join(DIRECTORY, 'cache')
 
 # 云端数据同步：填你的 GitHub 仓库 raw 前缀(公开仓库)，启动时拉取云端归档数据补齐本地历史。
 # 例: 'https://raw.githubusercontent.com/你的用户名/仓库名/main'；留空则不同步。
-GITHUB_RAW_BASE = ''
+GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/sl860117918-spec/shichangdongxiang/main'
 
 
 def sync_cache_from_github():
