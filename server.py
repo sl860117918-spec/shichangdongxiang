@@ -19,6 +19,24 @@ CACHE_DIR = os.path.join(DIRECTORY, 'cache')
 # 云端数据同步：填你的 GitHub 仓库 raw 前缀(公开仓库)，启动时拉取云端归档数据补齐本地历史。
 # 例: 'https://raw.githubusercontent.com/你的用户名/仓库名/main'；留空则不同步。
 GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/sl860117918-spec/shichangdongxiang/main'
+# raw 源在国内经常超时，备用 jsDelivr 镜像(同仓库同分支)；只用于补齐历史，损坏不了本地新数据。
+GITHUB_CDN_BASE = 'https://cdn.jsdelivr.net/gh/sl860117918-spec/shichangdongxiang@main'
+
+
+def _fetch_remote_json(fname, timeout=20, attempts=2):
+    """依次尝试 raw 主源 → jsDelivr 镜像，各重试 attempts 次。全部失败抛最后一个异常。"""
+    urls = [f'{GITHUB_RAW_BASE}/cache/{fname}']
+    if GITHUB_CDN_BASE:
+        urls.append(f'{GITHUB_CDN_BASE}/cache/{fname}')
+    last = None
+    for url in urls:
+        for _ in range(attempts):
+            try:
+                with urllib.request.urlopen(url, timeout=timeout) as resp:
+                    return json.loads(resp.read().decode('utf-8'))
+            except Exception as e:
+                last = e
+    raise last
 
 
 def sync_cache_from_github():
@@ -28,9 +46,7 @@ def sync_cache_from_github():
         return
     for fname in ('fupan_plates.json', 'boom_reasons.json'):
         try:
-            url = f'{GITHUB_RAW_BASE}/cache/{fname}'
-            with urllib.request.urlopen(url, timeout=10) as resp:
-                remote = json.loads(resp.read().decode('utf-8'))
+            remote = _fetch_remote_json(fname)
             if not isinstance(remote, dict):
                 continue
             local_path = os.path.join(CACHE_DIR, fname)
