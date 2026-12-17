@@ -2,18 +2,20 @@ name: daily-collect
 
 on:
   schedule:
-    # 北京时间 18:30 / 20:30 = UTC 10:30 / 12:30，周一~周五。
-    # 盘后跑两次，确保复盘数据(发布有延迟)被采到。
-    - cron: '30 10 * * 1-5'
-    - cron: '30 12 * * 1-5'
+    # 北京时间 18:17 ~ 21:47，每 30 分钟一次(避开整点/半点，GitHub 高峰期整点最拥堵、易延迟或丢弃)。
+    # UTC 10:17~13:47 = 北京 18:17~21:47。
+    # 脚本幂等(同一天多次采集合并写入)，多跑无副作用；只要有一次命中即可。
+    - cron: '17,47 10-13 * * 1-5'
   workflow_dispatch: {}   # 支持手动触发
 
 jobs:
   collect:
     runs-on: ubuntu-latest
+    concurrency:
+      group: daily-collect
+      cancel-in-progress: false   # 防止两次定时任务并发 push 冲突
     permissions:
-      contents: write      # 允许把 cache/ 提交回仓库
-    steps:
+      contents: write      # 允许把 cache/ 提交回仓库    steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
