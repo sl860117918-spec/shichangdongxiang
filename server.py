@@ -41,13 +41,15 @@ def _fetch_remote_json(fname, timeout=20, attempts=2):
 
 def sync_cache_from_github():
     """启动时从 GitHub 拉取归档数据(fupan/boom)合并到本地，补齐缺失的历史日期。
-    同名日期以本地为准(本地盘中持续更新)。未配置或失败则跳过，不影响本地运行。"""
+    同名日期以本地为准(本地盘中持续更新)。返回 True 表示全部文件同步成功。"""
     if not GITHUB_RAW_BASE:
-        return
+        return True
+    all_ok = True
     for fname in ('fupan_plates.json', 'boom_reasons.json'):
         try:
             remote = _fetch_remote_json(fname)
             if not isinstance(remote, dict):
+                all_ok = False
                 continue
             local_path = os.path.join(CACHE_DIR, fname)
             local = {}
@@ -63,9 +65,24 @@ def sync_cache_from_github():
             ensure_cache_dir()
             with open(local_path, 'w', encoding='utf-8') as f:
                 json.dump(merged, f, ensure_ascii=False)
-            print(f'[云端同步] {fname} 已合并(云端{len(remote)}项)')
+            filled = sorted(set(remote) - set(local))
+            print(f'[云端同步] {fname} 已合并(云端{len(remote)}项, 本次补齐{len(filled)}个日期)')
         except Exception as e:
+            all_ok = False
             print(f'[云端同步] {fname} 失败: {e}')
+    return all_ok
+
+
+def _sync_retry_worker(max_rounds=12, interval=300):
+    """后台重试：启动同步失败后每 5 分钟重试一次，最多 12 次(约 1 小时)，成功即停。
+    本地缓存始终可用，重试只影响历史日期补齐，不阻塞服务启动。"""
+    for i in range(max_rounds):
+        time.sleep(interval)
+        print(f'[云端同步] 后台重试第 {i + 1}/{max_rounds} 次...')
+        if sync_cache_from_github():
+            print('[云端同步] 重试成功，缺失的历史日期已补齐')
+            return
+    print('[云端同步] 重试结束仍未成功；本地缓存不受影响，可稍后重启再试')
 
 # ========== 通达信联动 ==========
 TDX_PATH = None
@@ -1268,7 +1285,8 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     ensure_cache_dir()
-    sync_cache_from_github()  # 启动时从GitHub补齐云端归档的历史数据(未配置则跳过)
+    if not sync_cache_from_github():
+        threading.Thread(target=_sync_retry_worker, daemon=True).start()  # 失败则后台每5分钟重试
     with http.server.ThreadingHTTPServer(('', PORT), ProxyHandler) as httpd:
         print(f"服务器启动: http://localhost:{PORT}/")
         print(f"代理路由:")
