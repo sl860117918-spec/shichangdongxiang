@@ -15,7 +15,8 @@ jobs:
       group: daily-collect
       cancel-in-progress: false   # 防止两次定时任务并发 push 冲突
     permissions:
-      contents: write      # 允许把 cache/ 提交回仓库    steps:
+      contents: write      # 允许把 cache/ 提交回仓库
+    steps:
       - uses: actions/checkout@v5
 
       - uses: actions/setup-python@v6
