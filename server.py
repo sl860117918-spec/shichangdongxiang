@@ -8,7 +8,8 @@ import os
 import sys
 import subprocess
 import ctypes
-import ctypes.wintypes
+if sys.platform == 'win32':
+    import ctypes.wintypes  # 仅Windows可用；Linux(云服务器/CI)导入会失败，故条件导入
 import time
 import threading
 
