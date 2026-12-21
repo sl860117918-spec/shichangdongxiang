@@ -488,6 +488,12 @@
         }
         .sector-strength { color: #cbb98f; }
         .sector-zt { color: #888; }
+        /* 子板块行：缩进 + 淡灰底，模仿APP */
+        .sector-row.sector-son { background: rgba(255,255,255,0.035); border-bottom-color: #161616; }
+        .sector-row.sector-son:hover { background: #1f1f1f; }
+        .sector-row.sector-son .sector-rank { visibility: hidden; }
+        .sector-row.sector-son .sector-name { color: #9fd3ef; padding-left: 10px; }
+        .sector-row.sector-son .sector-name::before { content: '└ '; color: #555; }
 
         /* 大盘异动区域 */
         .market-movement {
@@ -1077,7 +1083,13 @@
                 const list = j.list || j.List;
                 if (Array.isArray(list)) {
                     console.log('[精选板块] 获取数据条数:', list.length);
-                    return { items: list, time: j.Time || 0 };
+                    // list_son=父板块代码，list_soninfo=对应子板块行(下标一一对应)，即APP里缩进显示的子板块
+                    return {
+                        items: list,
+                        time: j.Time || 0,
+                        sonParent: Array.isArray(j.list_son) ? j.list_son : [],
+                        sonInfo: Array.isArray(j.list_soninfo) ? j.list_soninfo : []
+                    };
                 }
             } catch (e) {
                 console.error('获取精选板块数据失败:', e);
@@ -1192,6 +1204,22 @@
             lastKplSectors = data;
             const timeStr = data.time ? formatTimestamp(data.time) : '';
 
+            // 子板块映射：父板块代码 -> 子板块数组(list_son 与 list_soninfo 按下标一一对应)
+            const sonMap = {};
+            const sonParent = data.sonParent || [];
+            const sonInfo = data.sonInfo || [];
+            sonParent.forEach((pcode, i) => {
+                const s = sonInfo[i];
+                if (!s || !pcode) return;
+                (sonMap[pcode] = sonMap[pcode] || []).push({
+                    code: s[0] || '',
+                    name: s[1] || '',
+                    strength: Number(s[2]) || 0,
+                    pct: Number(s[3]) || 0,
+                    zt: getSectorZtLive(s[1] || '', s[0] || '')
+                });
+            });
+
             // 组装并排序(默认按强度降序)
             const rowsData = items.map(it => ({
                 code: it[0] || '',
@@ -1215,13 +1243,27 @@
                 const up = r.pct >= 0;
                 const color = up ? '#ff3333' : '#00cc00';
                 const ztHtml = r.zt === null ? '-' : (r.zt > 0 ? `<b style="color:#FFD700;">${r.zt}</b>` : '-');
-                return `<div class="sector-row" onclick="selectSector('${escapeHtml(r.code)}','${escapeHtml(r.name)}')" title="点击查看该板块爆发原因与涨停个股">
+                const parentRow = `<div class="sector-row" onclick="selectSector('${escapeHtml(r.code)}','${escapeHtml(r.name)}')" title="点击查看该板块爆发原因与涨停个股">
                     <span class="sector-rank">${i + 1}</span>
                     <span class="sector-name">${escapeHtml(r.name)}</span>
                     <span class="sector-zt">${ztHtml}</span>
                     <span class="sector-strength">${r.strength.toLocaleString()}</span>
                     <span class="sector-pct" style="color:${color};">${up ? '+' : ''}${r.pct.toFixed(2)}%</span>
                 </div>`;
+                // 紧跟父板块显示其子板块(缩进)
+                const sonRows = (sonMap[r.code] || []).map(s => {
+                    const sup = s.pct >= 0;
+                    const sColor = sup ? '#ff3333' : '#00cc00';
+                    const sZt = s.zt === null ? '-' : (s.zt > 0 ? `<b style="color:#FFD700;">${s.zt}</b>` : '-');
+                    return `<div class="sector-row sector-son" onclick="selectSector('${escapeHtml(s.code)}','${escapeHtml(s.name)}')" title="子板块，点击查看爆发原因与涨停个股">
+                        <span class="sector-rank"></span>
+                        <span class="sector-name">${escapeHtml(s.name)}</span>
+                        <span class="sector-zt">${sZt}</span>
+                        <span class="sector-strength">${s.strength.toLocaleString()}</span>
+                        <span class="sector-pct" style="color:${sColor};">${sup ? '+' : ''}${s.pct.toFixed(2)}%</span>
+                    </div>`;
+                }).join('');
+                return parentRow + sonRows;
             }).join('');
             return `<div class="sector-title">精选板块 <span class="sector-update">${timeStr}</span></div>
                 <div class="movement-list sector-list">
