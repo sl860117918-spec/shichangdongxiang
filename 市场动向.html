@@ -1250,7 +1250,8 @@
             const val = r => {
                 if (sectorSort.field === 'zt') return r.zt === null ? 0 : r.zt;
                 if (sectorSort.field === 'pct') return r.pct;
-                if (sectorSort.field === 'money') return r.money;
+                // 主力净额取反：默认(降序)即"流出最多在前"，再点一次切到"流入最多在前"
+                if (sectorSort.field === 'money') return -r.money;
                 return r.strength;
             };
             rowsData.sort((a, b) => {
