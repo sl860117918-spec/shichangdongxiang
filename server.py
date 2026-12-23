@@ -808,7 +808,7 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
             self._api_kptt()
             return
         # 精选板块(开盘红实时强度)
-        if self.path == '/api/kpl_sectors':
+        if self.path == '/api/kpl_sectors' or self.path.startswith('/api/kpl_sectors?'):
             self._proxy_kpl_sectors()
             return
         # 板块爆发原因
@@ -1182,9 +1182,15 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(json.dumps({'error': str(e)}, ensure_ascii=False).encode('utf-8'))
 
     def _proxy_kpl_sectors(self):
-        """精选板块实时数据代理(开盘红)"""
+        """精选板块实时数据代理(开盘红)，支持 ?index=N 分页(接口共244个板块，每页60)"""
         try:
-            req = urllib.request.Request(KPL_SECTORS_URL, headers=KPL_SECTORS_HEADERS)
+            parsed = urllib.parse.urlparse(self.path)
+            params = urllib.parse.parse_qs(parsed.query)
+            idx = params.get('index', ['0'])[0]
+            if not idx.isdigit():
+                idx = '0'
+            url = KPL_SECTORS_URL.replace('Index=0', 'Index=%s' % idx, 1)
+            req = urllib.request.Request(url, headers=KPL_SECTORS_HEADERS)
             with urllib.request.urlopen(req, timeout=10) as resp:
                 resp_data = resp.read()
             self.send_response(200)
@@ -1286,8 +1292,11 @@ class ProxyHandler(http.server.SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     ensure_cache_dir()
-    if not sync_cache_from_github():
-        threading.Thread(target=_sync_retry_worker, daemon=True).start()  # 失败则后台每5分钟重试
+    def _startup_sync():
+        # 云端同步放后台线程：网络慢时也不阻塞服务启动
+        if not sync_cache_from_github():
+            _sync_retry_worker()
+    threading.Thread(target=_startup_sync, daemon=True).start()
     with http.server.ThreadingHTTPServer(('', PORT), ProxyHandler) as httpd:
         print(f"服务器启动: http://localhost:{PORT}/")
         print(f"代理路由:")

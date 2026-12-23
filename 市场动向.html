@@ -1075,22 +1075,48 @@
 
         async function fetchKplSectors() {
             try {
-                const r = await fetch(KPL_SECTORS_API);
-                if (!r.ok) {
-                    console.error('[精选板块] HTTP错误:', r.status);
+                const firstRes = await fetch(KPL_SECTORS_API + '?index=0');
+                if (!firstRes.ok) {
+                    console.error('[精选板块] HTTP错误:', firstRes.status);
                     return null;
                 }
-                const j = await r.json();
-                const list = j.list || j.List;
-                if (Array.isArray(list)) {
-                    console.log('[精选板块] 获取数据条数:', list.length);
+                const first = await firstRes.json();
+                let items = Array.isArray(first.list) ? first.list.slice() : [];
+                let sonParent = Array.isArray(first.list_son) ? first.list_son.slice() : [];
+                let sonInfo = Array.isArray(first.list_soninfo) ? first.list_soninfo.slice() : [];
+
+                // 接口共244个板块、每页60个，Index 是行偏移(不是页码)，必须按 0/60/120/180/240 取
+                const total = Number(first.Count) || items.length;
+                const pageSize = items.length || 60;
+                const pages = Math.min(Math.max(Math.ceil(total / pageSize), 1), 10);
+                if (pages > 1) {
+                    const rest = await Promise.all(
+                        Array.from({ length: pages - 1 }, (_, k) =>
+                            fetch(KPL_SECTORS_API + '?index=' + ((k + 1) * pageSize))
+                                .then(r => r.ok ? r.json() : null).catch(() => null)
+                        )
+                    );
+                    rest.forEach(j => {
+                        if (!j) return;
+                        if (Array.isArray(j.list)) items = items.concat(j.list);
+                        if (Array.isArray(j.list_son)) sonParent = sonParent.concat(j.list_son);
+                        if (Array.isArray(j.list_soninfo)) sonInfo = sonInfo.concat(j.list_soninfo);
+                    });
+                }
+
+                // 分页边界可能重复，按板块代码去重
+                const seen = new Set();
+                items = items.filter(it => {
+                    const c = it && it[0];
+                    if (!c || seen.has(c)) return false;
+                    seen.add(c);
+                    return true;
+                });
+
+                if (items.length) {
+                    console.log('[精选板块] 获取数据条数:', items.length, '接口总数:', total, '页数:', pages);
                     // list_son=父板块代码，list_soninfo=对应子板块行(下标一一对应)，即APP里缩进显示的子板块
-                    return {
-                        items: list,
-                        time: j.Time || 0,
-                        sonParent: Array.isArray(j.list_son) ? j.list_son : [],
-                        sonInfo: Array.isArray(j.list_soninfo) ? j.list_soninfo : []
-                    };
+                    return { items, time: first.Time || 0, sonParent, sonInfo };
                 }
             } catch (e) {
                 console.error('获取精选板块数据失败:', e);
