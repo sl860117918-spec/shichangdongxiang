@@ -459,11 +459,11 @@
         .sector-update { color: #666; font-size: 11px; font-weight: normal; }
         .sector-head, .sector-row {
             display: grid;
-            grid-template-columns: 26px 1fr 42px 62px 60px;
+            grid-template-columns: 22px 1fr 30px 52px 72px 54px;
             align-items: center;
-            gap: 3px;
-            font-size: 12px;
-            padding: 3px 4px;
+            gap: 2px;
+            font-size: 11px;
+            padding: 3px 3px;
         }
         .sector-head {
             color: #888;
@@ -473,8 +473,8 @@
             background: #0a0a0a;
             z-index: 1;
         }
-        .sector-head span:nth-child(3), .sector-head span:nth-child(4), .sector-head span:nth-child(5),
-        .sector-zt, .sector-strength, .sector-pct { text-align: right; }
+        .sector-head span:nth-child(n+3),
+        .sector-zt, .sector-strength, .sector-money, .sector-pct { text-align: right; }
         .sort-col { cursor: pointer; user-select: none; white-space: nowrap; }
         .sort-col:hover { color: #fff; }
         .sector-row { border-bottom: 1px solid #1a1a1a; cursor: pointer; }
@@ -488,6 +488,7 @@
         }
         .sector-strength { color: #cbb98f; }
         .sector-zt { color: #888; }
+        .sector-money { overflow: hidden; white-space: nowrap; }
         /* 子板块行：缩进 + 淡灰底，模仿APP */
         .sector-row.sector-son { background: rgba(255,255,255,0.035); border-bottom-color: #161616; }
         .sector-row.sector-son:hover { background: #1f1f1f; }
@@ -1103,6 +1104,22 @@
             return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         }
 
+        // 主力净额格式化(接口[6]为元)：+98.74亿 / -94.10亿 / +1.23万亿
+        function fmtYi(v) {
+            const yi = (Number(v) || 0) / 1e8;
+            const abs = Math.abs(yi);
+            const body = abs >= 10000 ? (abs / 10000).toFixed(2) + '万亿' : abs.toFixed(2) + '亿';
+            if (yi > 0) return '+' + body;
+            if (yi < 0) return '-' + body;
+            return '0.00亿';
+        }
+        function moneyColor(v) {
+            const n = Number(v) || 0;
+            if (n > 0) return '#ff3333';
+            if (n < 0) return '#00cc00';
+            return '#888';
+        }
+
         // 板块格式: [0]代码 [1]名称 [2]强度 [3]涨幅% ...
         // 涨停数取自当日涨停题材(ZhuShuList)的板块涨停家数
         let lastKplSectors = null;
@@ -1216,6 +1233,7 @@
                     name: s[1] || '',
                     strength: Number(s[2]) || 0,
                     pct: Number(s[3]) || 0,
+                    money: Number(s[6]) || 0,
                     zt: getSectorZtLive(s[1] || '', s[0] || '')
                 });
             });
@@ -1226,11 +1244,13 @@
                 name: it[1] || '',
                 strength: Number(it[2]) || 0,
                 pct: Number(it[3]) || 0,
+                money: Number(it[6]) || 0,   // [6]主力净额(元)
                 zt: getSectorZtLive(it[1] || '', it[0] || '')
             }));
             const val = r => {
                 if (sectorSort.field === 'zt') return r.zt === null ? 0 : r.zt;
                 if (sectorSort.field === 'pct') return r.pct;
+                if (sectorSort.field === 'money') return r.money;
                 return r.strength;
             };
             rowsData.sort((a, b) => {
@@ -1248,6 +1268,7 @@
                     <span class="sector-name">${escapeHtml(r.name)}</span>
                     <span class="sector-zt">${ztHtml}</span>
                     <span class="sector-strength">${r.strength.toLocaleString()}</span>
+                    <span class="sector-money" style="color:${moneyColor(r.money)};">${fmtYi(r.money)}</span>
                     <span class="sector-pct" style="color:${color};">${up ? '+' : ''}${r.pct.toFixed(2)}%</span>
                 </div>`;
                 // 紧跟父板块显示其子板块(缩进)
@@ -1260,6 +1281,7 @@
                         <span class="sector-name">${escapeHtml(s.name)}</span>
                         <span class="sector-zt">${sZt}</span>
                         <span class="sector-strength">${s.strength.toLocaleString()}</span>
+                        <span class="sector-money" style="color:${moneyColor(s.money)};">${fmtYi(s.money)}</span>
                         <span class="sector-pct" style="color:${sColor};">${sup ? '+' : ''}${s.pct.toFixed(2)}%</span>
                     </div>`;
                 }).join('');
@@ -1271,6 +1293,7 @@
                         <span>#</span><span>板块</span>
                         <span class="sort-col" onclick="setSectorSort('zt')">涨停${sectorSortArrow('zt')}</span>
                         <span class="sort-col" onclick="setSectorSort('strength')">强度${sectorSortArrow('strength')}</span>
+                        <span class="sort-col" onclick="setSectorSort('money')">主力净额${sectorSortArrow('money')}</span>
                         <span class="sort-col" onclick="setSectorSort('pct')">涨幅${sectorSortArrow('pct')}</span>
                     </div>
                     ${rows}
