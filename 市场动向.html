@@ -1104,20 +1104,20 @@
             return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         }
 
-        // 主力净额格式化(接口[6]为元)：+98.74亿 / -94.10亿 / +1.23万亿
+        // 主力净额格式化(接口[6]为元)：+98.74亿 / -94.10亿；0 表示接口无该板块资金数据，显示 -
         function fmtYi(v) {
-            const yi = (Number(v) || 0) / 1e8;
+            const n = Number(v) || 0;
+            if (n === 0) return '-';
+            const yi = n / 1e8;
             const abs = Math.abs(yi);
             const body = abs >= 10000 ? (abs / 10000).toFixed(2) + '万亿' : abs.toFixed(2) + '亿';
-            if (yi > 0) return '+' + body;
-            if (yi < 0) return '-' + body;
-            return '0.00亿';
+            return (yi > 0 ? '+' : '-') + body;
         }
         function moneyColor(v) {
             const n = Number(v) || 0;
             if (n > 0) return '#ff3333';
             if (n < 0) return '#00cc00';
-            return '#888';
+            return '#666';
         }
 
         // 板块格式: [0]代码 [1]名称 [2]强度 [3]涨幅% ...
@@ -1254,6 +1254,11 @@
                 return r.strength;
             };
             rowsData.sort((a, b) => {
+                // 主力净额排序时，0值(接口未提供该板块资金数据)统一排最后，避免混在正负数之间
+                if (sectorSort.field === 'money' && (a.money === 0 || b.money === 0)) {
+                    if (a.money === 0 && b.money === 0) return b.strength - a.strength;
+                    return a.money === 0 ? 1 : -1;
+                }
                 const d = val(a) - val(b);
                 if (d !== 0) return sectorSort.desc ? -d : d;
                 return b.strength - a.strength;
